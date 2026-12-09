@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FF-KARAOKE · Criador de vídeos</title>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FFkaraoke-editor</title>
 <style>
 :root{--rosa:#ff4f93;--ouro:#FFD400}
 *{box-sizing:border-box}body{margin:0;background:#000;color:#f4eef1;font-family:"Segoe UI",Arial,sans-serif}
@@ -21,7 +21,7 @@ function envia(a){var n=a.download||'ficheiro';fetch(a.href).then(function(r){re
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[download]');if(a&&/^blob:/.test(a.href)){e.preventDefault();envia(a)}},true);
 var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&/^blob:/.test(this.href)){envia(this);return}oc.call(this)}})();</script></head><body>
 <div id="bOff" style="display:none;background:#FFD400;color:#000;font-weight:700;text-align:center;padding:6px;font-size:13px">📴 Sem internet — a trabalhar offline. A letra da internet e «Tirar a letra da voz» precisam de ligação; use «Escrever a letra e marcar os tempos».</div>
-<header><span id="hlogo"><i class="tw" style="left:-2%;top:-4px;font-size:12px;animation-delay:0s;animation-duration:2.0s">✦</i><i class="tw" style="left:28%;top:-7px;font-size:9px;animation-delay:.7s;animation-duration:2.4s">★</i><i class="tw" style="left:60%;top:-5px;font-size:12px;animation-delay:1.4s;animation-duration:1.8s">✦</i><i class="tw" style="left:92%;top:6px;font-size:9px;animation-delay:2.1s;animation-duration:2.6s">★</i><i class="tw" style="left:100%;top:26px;font-size:11px;animation-delay:.35s;animation-duration:2.2s">✦</i><i class="tw" style="left:70%;top:36px;font-size:9px;animation-delay:1.05s;animation-duration:2.5s">★</i><i class="tw" style="left:34%;top:38px;font-size:10px;animation-delay:1.75s;animation-duration:1.9s">✦</i><i class="tw" style="left:-3%;top:24px;font-size:9px;animation-delay:.9s;animation-duration:2.3s">★</i><img id="hlg" alt="FF KARAOKE"></span><span>Criador de vídeos de karaoke</span><button class="s" id="bLimpa" style="width:auto;margin:0 0 0 auto;padding:8px 14px;font-size:14px">🗑 Limpar tudo</button></header>
+<header><span id="hlogo"><i class="tw" style="left:-2%;top:-4px;font-size:12px;animation-delay:0s;animation-duration:2.0s">✦</i><i class="tw" style="left:28%;top:-7px;font-size:9px;animation-delay:.7s;animation-duration:2.4s">★</i><i class="tw" style="left:60%;top:-5px;font-size:12px;animation-delay:1.4s;animation-duration:1.8s">✦</i><i class="tw" style="left:92%;top:6px;font-size:9px;animation-delay:2.1s;animation-duration:2.6s">★</i><i class="tw" style="left:100%;top:26px;font-size:11px;animation-delay:.35s;animation-duration:2.2s">✦</i><i class="tw" style="left:70%;top:36px;font-size:9px;animation-delay:1.05s;animation-duration:2.5s">★</i><i class="tw" style="left:34%;top:38px;font-size:10px;animation-delay:1.75s;animation-duration:1.9s">✦</i><i class="tw" style="left:-3%;top:24px;font-size:9px;animation-delay:.9s;animation-duration:2.3s">★</i><img id="hlg" alt="FF KARAOKE"></span><span>FFkaraoke-editor</span><button class="s" id="bLimpa" style="width:auto;margin:0 0 0 auto;padding:8px 14px;font-size:14px">🗑 Limpar tudo</button></header>
 <main>
 <div>
 <div class="card"><h3><i>1</i> Música</h3>
@@ -154,6 +154,7 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 </div>
 <div class="card"><h3><i>5</i> Criar o vídeo</h3>
 <label><input type="checkbox" id="mOn"> Ouvir a música enquanto cria</label>
+<div id="credBox" style="border:1px solid #3a2430;border-radius:10px;padding:8px 10px;margin:8px 0;background:#0c0810;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div id="credTx" style="flex:1;min-width:180px;font-size:14px"></div><button class="s" id="bCred" style="width:auto;margin:0;padding:8px 12px">💳 Créditos / Pedir senha</button></div>
 <button id="big" disabled>🎬 CRIAR VÍDEO KARAOKE</button>
 <div id="pg"><i></i></div><div class="st" id="sC">Escolha a música para começar.</div>
 <div id="dl"></div>
@@ -171,6 +172,29 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 </div>
 </main>
 <video id="v" playsinline style="display:none"></video><video id="bv" playsinline muted loop style="display:none"></video>
+
+<div id="mReg" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.88);z-index:90;align-items:center;justify-content:center;overflow:auto"><div class="card" style="max-width:440px;width:calc(100% - 32px);margin:16px"><h3>Bem-vindo ao FFkaraoke-editor</h3>
+<div class="st" style="color:#fff;font-size:14px">Escreva o seu nome e o seu número de telefone para entrar. Recebe logo <b>3 créditos grátis</b> (vídeos de 30 segundos cada) para experimentar.</div>
+<label>O seu nome</label><input type="text" id="rNome" maxlength="40" placeholder="Ex.: Maria Silva" autocomplete="name">
+<label>O seu telefone (WhatsApp)</label><input type="text" id="rTel" maxlength="20" placeholder="Ex.: 923456789" inputmode="tel" autocomplete="tel">
+<div class="st er" id="rEr"></div><button id="rOk" style="background:#FFD400">Entrar</button></div></div>
+<div id="mCred" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.88);z-index:90;align-items:center;justify-content:center;overflow:auto"><div class="card" style="max-width:520px;width:calc(100% - 32px);margin:16px"><h3>💳 Créditos</h3>
+<div style="display:flex;gap:6px"><button class="s" id="tabC" style="margin:0">Meu crédito</button><button class="s" id="tabD" style="margin:0;display:none">🔑 Gerar senha (dono)</button></div>
+<div id="pCli"><div class="st" id="cIn" style="color:#fff;line-height:1.5"></div>
+<label>Quantos créditos quer pedir?</label><select id="cPk"><option value="5">Pacote de 5 créditos</option><option value="10">Pacote de 10 créditos</option><option value="20">Pacote de 20 créditos</option></select>
+<button id="cZap" style="background:#25D366">📲 Solicitar senha pelo WhatsApp</button>
+<div class="st">O pedido vai para o WhatsApp do FFkaraoke. Depois de pagar, recebe uma senha: cole-a abaixo.</div>
+<label>Já tem a senha? Cole aqui</label><textarea id="cSn" rows="3" style="width:100%;background:#000;color:#fff;border:1px solid #3a2430;border-radius:8px;padding:8px;margin-top:6px;font-size:13px"></textarea>
+<button id="cAt" style="background:#FFD400">✅ Ativar senha</button><div class="st" id="cSt"></div>
+<details style="margin-top:10px"><summary style="font-size:12px;opacity:.7;cursor:pointer">Sou o dono</summary><label>Chave do dono</label><textarea id="cKey" rows="2" style="width:100%;background:#000;color:#fff;border:1px solid #3a2430;border-radius:8px;padding:8px;margin-top:6px;font-size:12px"></textarea><button class="s" id="cKa">Ativar modo dono</button><div class="st" id="cKs"></div></details></div>
+<div id="pDono" style="display:none"><label>Cole aqui o pedido que o cliente enviou (preenche sozinho)</label><textarea id="gPed" rows="3" style="width:100%;background:#000;color:#fff;border:1px solid #3a2430;border-radius:8px;padding:8px;margin-top:6px;font-size:13px"></textarea>
+<label>Código do aparelho do cliente</label><input type="text" id="gId" maxlength="12" placeholder="XXXX-XXXX">
+<label>Nome do cliente</label><input type="text" id="gNome" maxlength="40"><label>Telefone do cliente</label><input type="text" id="gTel" maxlength="20" inputmode="tel">
+<label>Pacote</label><select id="gN"><option value="5">5 créditos</option><option value="10">10 créditos</option><option value="20">20 créditos</option></select>
+<button id="gGera" style="background:#FFD400">🔑 Gerar senha</button><textarea id="gOut" rows="4" readonly style="width:100%;background:#000;color:#7fe38a;border:1px solid #3a2430;border-radius:8px;padding:8px;margin-top:8px;font-size:12px;display:none"></textarea>
+<div style="display:flex;gap:8px"><button class="s" id="gCp" style="display:none">📋 Copiar senha</button><button id="gZap" style="background:#25D366;display:none">📲 Enviar ao cliente</button></div><div class="st" id="gSt"></div>
+<div class="st" id="gHist" style="font-size:12px"></div><button class="s" id="gOff">Sair do modo dono</button></div>
+<button class="s" id="cFecha" style="margin-top:12px">Fechar</button></div></div>
 <div id="mdl" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.78);z-index:60;align-items:center;justify-content:center">
 <div class="card" style="max-width:460px;width:calc(100% - 32px);margin:0"><h3>✔ Letra tirada da música</h3>
 <div class="st" id="mdT"></div>
@@ -974,10 +998,63 @@ $('bWh').onclick=function(){
     w.postMessage({pcm:pcm,lg:lg,md:$('wM').value},[pcm.buffer]);
   }).catch(function(){st.textContent='Não consegui analisar o áudio.';st.className='st er';$('bWh').disabled=false;$('bExt').disabled=false})};
 
+/* ---- CRÉDITOS ---- */
+var PUB={"kty":"EC","crv":"P-256","x":"eFhItvKWt8qpAzVLJjTFF3MZyu-ugPRdaU1bgGl0iEY","y":"JWHpdy65c5NjAm8K6yt9XoQiKzzTXMUWj4i4bbwSPA4"},ZAP='244921204050',DEMO_N=3,DEMO_S=30,LK='ffk_lic',DK='ffk_dono',HK='ffk_hist',LIC=null,DONO=null,pubKey=null,USO=null,T0=0,TXT_ENC=new TextEncoder();
+function b64u(a){var q='',i;a=new Uint8Array(a);for(i=0;i<a.length;i++)q+=String.fromCharCode(a[i]);return btoa(q).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function ub64(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var q=atob(t),a=new Uint8Array(q.length),i;for(i=0;i<q.length;i++)a[i]=q.charCodeAt(i);return a}
+function chk(o){var q=[o.id,o.nome,o.tel,o.demo,o.full,(o.usados||[]).join(',')].join('|')+'#ffk',h=5381,i;for(i=0;i<q.length;i++)h=((h<<5)+h+q.charCodeAt(i))>>>0;return h.toString(36)}
+function lerLic(){try{var o=JSON.parse(localStorage.getItem(LK)||'null');if(!o||!o.id)return null;if(o.c!==chk(o)){o.demo=0;o.full=0}return o}catch(e){return null}}
+function gravaLic(){try{LIC.c=chk(LIC);localStorage.setItem(LK,JSON.stringify(LIC))}catch(e){}}
+function novoId(){var A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',r=new Uint8Array(8),i,q='';crypto.getRandomValues(r);for(i=0;i<8;i++)q+=A[r[i]%A.length];return q}
+function fId(id){return id.slice(0,4)+'-'+id.slice(4)}
+function limpaId(t){return String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function zap(num,txt){window.open('https://wa.me/'+num+'?text='+encodeURIComponent(txt),'_blank')}
+function copia(t,el){try{navigator.clipboard.writeText(t).catch(function(){})}catch(e){}try{el.removeAttribute('readonly');el.select();document.execCommand('copy');el.setAttribute('readonly','')}catch(e){}}
+function usoCredito(){if(DONO)return{t:'dono'};if(!LIC)return null;if(LIC.full>0)return{t:'full'};if(LIC.demo>0)return{t:'demo',lim:DEMO_S};return null}
+function atualizaCred(){var b=$('credTx');if(DONO){b.innerHTML='👑 <b>Modo dono</b>: sem limites';return}
+  if(!LIC){b.textContent='';return}
+  var p=[];p.push('<b>'+LIC.full+'</b> crédito(s) completo(s)');p.push('<b>'+LIC.demo+'</b> grátis de '+DEMO_S+' s');
+  b.innerHTML='💳 Crédito disponível: '+p.join(' · ')+(LIC.full+LIC.demo<=0?'<br><span style="color:var(--rosa)">Sem crédito: peça uma senha.</span>':'')}
+function gastaCred(sec){if(!USO||USO.t==='dono'||sec<5)return;if(USO.t==='full')LIC.full=Math.max(0,LIC.full-1);else LIC.demo=Math.max(0,LIC.demo-1);gravaLic();atualizaCred();$('sC').textContent+=' (Gastou 1 crédito.)'}
+function abreCred(){$('mCred').style.display='flex';mostraAba('c');fCliInfo()}
+function mostraAba(a){$('pCli').style.display=a==='c'?'block':'none';$('pDono').style.display=a==='d'?'block':'none';$('tabC').style.background=a==='c'?'#FFD400':'#222';$('tabC').style.color=a==='c'?'#000':'#fff';$('tabD').style.background=a==='d'?'#FFD400':'#222';$('tabD').style.color=a==='d'?'#000':'#fff';if(a==='d')histDono()}
+function fCliInfo(){if(!LIC)return;$('cIn').innerHTML='Nome: <b>'+esc(LIC.nome)+'</b><br>Telefone: <b>'+esc(LIC.tel)+'</b><br>Código do aparelho: <b style="color:#FFD400;font-size:16px">'+fId(LIC.id)+'</b><br>Créditos completos: <b>'+LIC.full+'</b> · Grátis ('+DEMO_S+' s): <b>'+LIC.demo+'</b>'}
+function modoDonoUI(){$('tabD').style.display=DONO?'block':'none';atualizaCred()}
+function impPub(){return pubKey?Promise.resolve(pubKey):crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']).then(function(k){pubKey=k;return k})}
+function gerarSenha(id,n){var msg=id+'|'+n+'|'+Date.now().toString(36);return crypto.subtle.importKey('jwk',DONO,{name:'ECDSA',namedCurve:'P-256'},false,['sign']).then(function(k){return crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},k,TXT_ENC.encode(msg))}).then(function(sg){return 'FFK.'+b64u(TXT_ENC.encode(msg))+'.'+b64u(sg)})}
+function ativaSenha(txt){var m=/^FFK\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(txt).replace(/\s+/g,''));if(!m)return Promise.reject(new Error('Senha inválida. Copie a senha inteira, começa por FFK.'));
+  var mb,sb;try{mb=ub64(m[1]);sb=ub64(m[2])}catch(e){return Promise.reject(new Error('Senha inválida.'))}
+  return impPub().then(function(k){return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,sb,mb)}).then(function(ok){
+    if(!ok)throw new Error('Senha inválida (não foi gerada pelo FFkaraoke-editor).');
+    var p=new TextDecoder().decode(mb).split('|'),n=parseInt(p[1],10);
+    if(p[0]!==LIC.id)throw new Error('Esta senha é de outro aparelho. Peça uma senha com o código '+fId(LIC.id)+'.');
+    if(!(n>=1&&n<=100))throw new Error('Senha inválida.');
+    if(LIC.usados.indexOf(p[2])>=0)throw new Error('Esta senha já foi usada.');
+    LIC.usados.push(p[2]);LIC.full+=n;gravaLic();atualizaCred();fCliInfo();return n})}
+function histDono(){var h=[];try{h=JSON.parse(localStorage.getItem(HK)||'[]')}catch(e){}$('gHist').innerHTML=h.length?'<b>Últimas senhas geradas</b><br>'+h.slice(-15).reverse().map(function(x){return esc(x.d)+' · '+esc(x.nome||'?')+' '+esc(x.tel||'')+' · '+x.n+' créditos · '+esc(x.id)}).join('<br>'):''}
+function abreReg(){$('mReg').style.display='flex'}
+$('rOk').onclick=function(){var n=$('rNome').value.trim(),t=$('rTel').value.replace(/\D/g,'');if(t.length===12&&t.indexOf('244')===0)t=t.slice(3);
+  if(n.length<2){$('rEr').textContent='Escreva o seu nome.';return}if(!/^9\d{8}$/.test(t)){$('rEr').textContent='Telefone inválido: 9 números, a começar por 9 (ex.: 923456789).';return}
+  LIC={id:novoId(),nome:n,tel:t,demo:DEMO_N,full:0,usados:[]};gravaLic();$('mReg').style.display='none';atualizaCred();$('sC').textContent='Bem-vindo, '+n+'! Tem '+DEMO_N+' créditos grátis de '+DEMO_S+' segundos.'};
+$('bCred').onclick=abreCred;$('cFecha').onclick=function(){$('mCred').style.display='none';atualizaCred()};
+$('tabC').onclick=function(){mostraAba('c')};$('tabD').onclick=function(){mostraAba('d')};
+$('cZap').onclick=function(){zap(ZAP,'Olá! Quero pedir uma senha do FFkaraoke-editor.\nNome: '+LIC.nome+'\nTelefone: '+LIC.tel+'\nPacote: '+$('cPk').value+' créditos\nCódigo do aparelho: '+fId(LIC.id))};
+$('cAt').onclick=function(){$('cSt').className='st';$('cSt').textContent='A verificar…';ativaSenha($('cSn').value).then(function(n){$('cSt').className='st ok';$('cSt').textContent='✔ Senha ativada: +'+n+' créditos.';$('cSn').value=''}).catch(function(e){$('cSt').className='st er';$('cSt').textContent=e.message})};
+$('cKa').onclick=function(){var k;try{k=JSON.parse($('cKey').value.trim())}catch(e){}if(!k||!k.d){$('cKs').className='st er';$('cKs').textContent='Chave inválida.';return}
+  var tst=TXT_ENC.encode('teste');crypto.subtle.importKey('jwk',k,{name:'ECDSA',namedCurve:'P-256'},false,['sign']).then(function(sk){return crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},sk,tst)}).then(function(sg){return impPub().then(function(pk){return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pk,sg,tst)})}).then(function(ok){if(!ok)throw 0;DONO=k;try{localStorage.setItem(DK,JSON.stringify(k))}catch(e){}$('cKey').value='';$('cKs').className='st ok';$('cKs').textContent='✔ Modo dono ativo.';modoDonoUI();mostraAba('d')}).catch(function(){$('cKs').className='st er';$('cKs').textContent='Esta chave não é a do FFkaraoke-editor.'})};
+$('gOff').onclick=function(){DONO=null;try{localStorage.removeItem(DK)}catch(e){}modoDonoUI();mostraAba('c')};
+$('gPed').addEventListener('input',function(){var t=this.value,m;if(m=/c[oó]digo[^:]*:\s*([A-Za-z0-9-]{8,12})/i.exec(t))$('gId').value=m[1].toUpperCase();if(m=/nome:\s*(.+)/i.exec(t))$('gNome').value=m[1].trim();if(m=/telefone:\s*([\d +]+)/i.exec(t))$('gTel').value=m[1].replace(/\D/g,'');if(m=/pacote:\s*(\d+)/i.exec(t)){var n=m[1];if(['5','10','20'].indexOf(n)>=0)$('gN').value=n}});
+$('gGera').onclick=function(){var id=limpaId($('gId').value),n=parseInt($('gN').value,10);if(!DONO)return;if(id.length!==8){$('gSt').className='st er';$('gSt').textContent='O código do aparelho tem 8 letras/números (ex.: ABCD-2345).';return}
+  gerarSenha(id,n).then(function(sn){$('gOut').value=sn;$('gOut').style.display='block';$('gCp').style.display='block';$('gZap').style.display='block';$('gSt').className='st ok';$('gSt').textContent='✔ Senha gerada para '+fId(id)+' ('+n+' créditos). Só funciona nesse aparelho.';
+    var h=[];try{h=JSON.parse(localStorage.getItem(HK)||'[]')}catch(e){}h.push({d:new Date().toLocaleString('pt-PT'),id:fId(id),n:n,nome:$('gNome').value.trim(),tel:$('gTel').value.trim()});try{localStorage.setItem(HK,JSON.stringify(h.slice(-200)))}catch(e){}histDono()}).catch(function(e){$('gSt').className='st er';$('gSt').textContent='Erro ao gerar: '+e.message})};
+$('gCp').onclick=function(){copia($('gOut').value,$('gOut'));$('gSt').textContent='Senha copiada.'};
+$('gZap').onclick=function(){var t=$('gTel').value.replace(/\D/g,'');if(t.length===9)t='244'+t;zap(t,'Olá '+($('gNome').value.trim()||'')+'! Aqui está a sua senha do FFkaraoke-editor ('+$('gN').value+' créditos):\n\n'+$('gOut').value+'\n\nAbra o programa, carregue em 💳 Créditos, cole a senha e carregue em Ativar.')};
+(function(){try{DONO=JSON.parse(localStorage.getItem(DK)||'null')}catch(e){DONO=null}LIC=lerLic();modoDonoUI();if(!LIC&&!DONO)abreReg()})();
 /* ---- CRIAR ---- */
 function tipo(){var l=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];for(var i=0;i<l.length;i++)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(l[i]))return l[i];return''}
 $('big').onclick=function(){
   if(gravando){return fimGrava(true)}
+  USO=usoCredito();if(!USO){$('sC').textContent='Não tem crédito para criar o vídeo. Peça uma senha em «Créditos».';$('sC').className='st er';if(!LIC)abreReg();else abreCred();return}
   if(!LOGO_OK){$('sC').textContent='Este programa foi alterado e o logotipo do Grupo FF não está intacto. Use o ficheiro original.';$('sC').className='st er';return}
   fixaMarca();
   if(!dur)return;var tp=tipo();if(!tp){$('sC').textContent='Este navegador não sabe criar vídeo. Use o Chrome ou o Edge.';$('sC').className='st er';return}
@@ -991,11 +1068,12 @@ $('big').onclick=function(){
     rec.onstop=function(){gravando=false;paraFim();$('big').textContent='🎬 CRIAR VÍDEO KARAOKE';$('big').disabled=false;v.pause();
       var ext=/mp4/.test(tp)?'mp4':'webm',bl=new Blob(ch,{type:tp.split(';')[0]}),u=URL.createObjectURL(bl),n=((($('tA').value?$('tA').value+' - ':'')+($('tT').value||nome))+' (Karaoke)').replace(/[\\\/:*?"<>|]+/g,' ').trim();
       var a=document.createElement('a');a.href=u;a.download=n+'.'+ext;a.textContent='⬇ Descarregar: '+n+'.'+ext+' ('+(bl.size/1048576).toFixed(1)+' MB)';a.style.cssText='display:block;margin-top:8px;padding:12px;border-radius:8px;background:#25D366;color:#000;font-weight:800;text-align:center;text-decoration:none';
-      $('dl').appendChild(a);$('sC').textContent='✔ Vídeo pronto! Se o descarregamento não começou, carregue no botão verde.';$('sC').className='st ok';$('pg').firstChild.style.width='100%';a.click()};
+      $('dl').appendChild(a);$('sC').textContent='✔ Vídeo pronto! Se o descarregamento não começou, carregue no botão verde.';$('sC').className='st ok';$('pg').firstChild.style.width='100%';a.click();gastaCred((performance.now()-T0)/1000)};
     $('big').disabled=false;$('big').textContent='⏹ Parar e guardar';$('sC').textContent='A criar o vídeo… deixe esta janela aberta.';$('sC').className='st';
+    T0=performance.now();clearInterval(window._lm);if(USO&&USO.lim){window._lm=setInterval(function(){if(!gravando){clearInterval(window._lm);return}if(v.currentTime>=USO.lim){clearInterval(window._lm);v.onended=null;v.pause();setTimeout(function(){fimGrava(false)},600)}},100)}
     rec.start(1000);v.currentTime=0;if(bgOk&&bgKind==='vid'){var bb=$('bv');bb.currentTime=0;var q2=bb.play();if(q2&&q2.catch)q2.catch(function(){})}var p=v.play();if(p&&p.catch)p.catch(function(){});
     v.onended=function(){v.onended=null;if($('lF').checked)setTimeout(function(){if(gravando)iniFim(true)},300);else setTimeout(function(){fimGrava(false)},900)};
-    clearInterval(window._pi);window._pi=setInterval(function(){if(!gravando){clearInterval(window._pi);return}$('pg').firstChild.style.width=(v.currentTime/dur*100)+'%';$('sC').textContent='A criar o vídeo… '+fmt(v.currentTime)+' / '+fmt(dur)},400);
+    clearInterval(window._pi);window._pi=setInterval(function(){if(!gravando){clearInterval(window._pi);return}$('pg').firstChild.style.width=(v.currentTime/dur*100)+'%';$('sC').textContent='A criar o vídeo… '+fmt(v.currentTime)+' / '+fmt(USO&&USO.lim?Math.min(dur,USO.lim):dur)},400);
   }).catch(function(e){$('sC').textContent='Erro: '+e.message;$('sC').className='st er';$('big').disabled=false;gravando=false});
 };
 function fimGrava(){if(!gravando||!rec)return;v.onended=null;paraFim();try{rec.stop()}catch(e){}clearInterval(window._pi)}
