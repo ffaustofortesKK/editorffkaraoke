@@ -30,4 +30,4 @@ jobs:
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk FFkaraoke-editor.apk
           gh release delete apk --yes --cleanup-tag -R "${{ github.repository }}" || true
-          gh release create apk FFkaraoke-editor.apk downloads/FFkaraoke-editor-Instalador.zip -R "${{ github.repository }}" --title "FFkaraoke-editor (Android)" --notes "Telemóvel Android: FFkaraoke-editor.apk. Computador Windows: FFkaraoke-editor-Instalador.zip."
+          gh release create apk FFkaraoke-editor.apk windows/FFkaraoke-editor-Instalador.zip downloads/FFkaraoke-editor-Instalador.zip -R "${{ github.repository }}" --title "FFkaraoke-editor (Android)" --notes "Telemóvel Android: FFkaraoke-editor.apk. Computador Windows: FFkaraoke-editor-Instalador.zip."
