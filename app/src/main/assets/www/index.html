@@ -137,7 +137,7 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 <label><input type="checkbox" id="lE" checked> ✨ Estrelas a piscar à volta do logotipo</label>
 <div style="border:1px solid #3a2430;border-radius:10px;padding:8px 10px;margin:8px 0"><b>🎛 Ajustar o logotipo animado do canto</b>
 <label>Onde fica</label><select id="lCp"><option value="se">Canto de cima à direita</option><option value="sd">Canto de cima à esquerda</option><option value="ie">Canto de baixo à direita</option><option value="id">Canto de baixo à esquerda</option><option value="c">Ao centro</option></select>
-<label>Tamanho: <b id="lCsv">27</b>%</label><input type="range" id="lCs" min="10" max="60" value="27">
+<label>Tamanho: <b id="lCsv">20</b>%</label><input type="range" id="lCs" min="10" max="60" value="20">
 <label>Mover para os lados: <b id="lCxv">0</b></label><input type="range" id="lCx" min="-40" max="40" value="0">
 <label>Mover para cima/baixo: <b id="lCyv">0</b></label><input type="range" id="lCy" min="-40" max="40" value="0">
 <label>De quantos em quantos segundos aparece com explosão: <b id="lCiv">5</b> s</label><input type="range" id="lCi" min="3" max="30" value="5"></div>
@@ -459,12 +459,12 @@ function logoVid(t,tOut,outro){
   if(outro){
     var ou=t-tOut;loc=Math.min(ou,LVD);pl=rod&&ou<LVD;
     x.fillStyle='rgba(0,0,0,'+(.9*cl01(ou/.5))+')';x.fillRect(0,0,W,H);
-    var fs=V('lFs',100)/100*.82,fy=V('lFy',0)/100*H-H*.05,fcy=H/2+fy;ok=lvPede(LVV,loc,pl);if(ok){x.save();x.globalCompositeOperation='screen';x.globalAlpha=cl01(ou/.4);x.translate(W/2,fcy);x.scale(fs,fs);x.translate(-W/2,-H/2);try{x.drawImage(LVV,0,0,W,H)}catch(e){}x.restore()}
+    var fs=V('lFs',100)/100*.49,fy=V('lFy',0)/100*H-H*.05,fcy=H/2+fy;ok=lvPede(LVV,loc,pl);if(ok){x.save();x.globalCompositeOperation='screen';x.globalAlpha=cl01(ou/.4);x.translate(W/2,fcy);x.scale(fs,fs);x.translate(-W/2,-H/2);try{x.drawImage(LVV,0,0,W,H)}catch(e){}x.restore()}
     explosao(W/2,fcy,Math.min(W,H)*.75,ou/1.3,2.2);brilhos(0,0,W,H,60,9,28,t,cl01((ou-.3)/.8));chuvaEst(t,cl01((ou-.6)/1.2),110);varrer(ou-1.5,cl01((ou-1.5)/.6));explPer(ou,W/2,fcy,Math.min(W,H)*.5);var ftx=$('lFt').value.trim();if(ftx)cascTexto(ftx,ou-1.6,58,H*.88);if(ou>1.6&&ou<3.2){var bu=(ou-1.6)/1.6;brilhos(W*.1,H*.05,W*.8,H*.8,24,14,36,t*2.2,(1-bu)*.95)}
     return}
   if(LVL&&!LVV.paused)LVV.pause();
   var k,l0;
-  var LI=Math.max(2,V('lCi',5)),cp=$('lCp')?$('lCp').value:'se';k=Math.floor(t/LI);l0=t-k*LI;w=W*V('lCs',27)/100;h=w*9/16;px=(cp==='sd'||cp==='id')?0:(cp==='c'?(W-w)/2:W-w);py=(cp==='ie'||cp==='id')?H-h:(cp==='c'?(H-h)/2:0);px+=V('lCx',0)/100*W;py+=V('lCy',0)/100*H;
+  var LI=Math.max(2,V('lCi',5)),cp=$('lCp')?$('lCp').value:'se';k=Math.floor(t/LI);l0=t-k*LI;w=W*V('lCs',20)/100;h=w*9/16;px=(cp==='sd'||cp==='id')?0:(cp==='c'?(W-w)/2:W-w);py=(cp==='ie'||cp==='id')?H-h:(cp==='c'?(H-h)/2:0);px+=V('lCx',0)/100*W;py+=V('lCy',0)/100*H;
   brilhos(px-w*.1,py+h*.02,w*.85,h*1.05,11,5,12,t,1);
   if(l0<LVD){ok=lvPede(LVS,l0,rod&&l0<LVD);if(ok){var pp=cl01(l0/.35),sc=.55+.45*(1+2.2*Math.pow(pp-1,3)+1.2*Math.pow(pp-1,2)),cx0=px+w*.62,cy0=py+h*.5;x.save();x.globalCompositeOperation='screen';x.globalAlpha=cl01(l0/.12);x.translate(cx0,cy0);x.scale(sc,sc);x.translate(-cx0,-cy0);try{x.drawImage(LVS,px,py,w,h)}catch(e){}x.restore()}
     if(l0<1.1)explosao(px+w*.55,py+h*.5,w*.95,l0/1.1,1)}
@@ -540,7 +540,7 @@ function easeB(a){a=cl01(a);var c=1.70158;return 1+(c+1)*Math.pow(a-1,3)+c*Math.
 function desenhaFim(u){
   var D=OUT.D,ef=$('lFe').value,r=(logo.naturalWidth/logo.naturalHeight)||1;
   TT=u;fundo();x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,W,H);
-  var fs=V('lFs',100)/100,h=H*.42*fs,w=h*r;if(w>W*.7*fs){w=W*.7*fs;h=w/r}
+  var fs=V('lFs',100)/100,h=H*.25*fs,w=h*r;if(w>W*.42*fs){w=W*.42*fs;h=w/r}
   var cx=W/2,cy=H*.43+V('lFy',0)/100*H,sc=1,al=1,dy=0,k,i;
   if(ef==='casc'){dy=-(1-bnc(u/1.5))*H*.95;al=cl01(u/.25)}
   else if(ef==='chuva'){al=cl01(u/1);sc=.9+.1*cl01(u/1.5)}
