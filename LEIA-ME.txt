@@ -1,0 +1,17 @@
+FF-KARAOKE - aplicativo (APK) para instalar no Android
+
+Este pacote é o projeto do aplicativo. O APK é criado de graça e automaticamente pelo GitHub (não precisa de programador nem de programas no computador).
+
+CRIAR O APK (uma vez, ~5 a 10 minutos)
+ 1. Crie uma conta grátis em github.com e carregue em "New repository". Nome: ff-karaoke. Marque "Public" ou "Private" e crie.
+ 2. Descompacte este zip no computador. Na página do repositório carregue em "uploading an existing file" e arraste TODO o conteúdo da pasta (inclusive a pasta ".github", que pode estar escondida: no Windows ative "Itens ocultos").
+    Se a pasta .github não subir: "Add file > Create new file", escreva em nome:  .github/workflows/apk.yml  e cole o conteúdo do ficheiro apk.yml que está no zip.
+ 3. Carregue em "Commit changes".
+ 4. Separador "Actions" > "Criar APK" > "Run workflow". Espere o visto verde.
+ 5. Abra a execução e, em "Artifacts", descarregue "FF-KARAOKE-apk" (zip com o app-debug.apk).
+ 6. Passe o app-debug.apk para o telemóvel (WhatsApp, cabo, Drive), abra-o e aceite "Instalar apps desconhecidas".
+
+O QUE FUNCIONA / LIMITES
+ - Funciona sem internet. Os vídeos ficam em Transferências/FF-KARAOKE.
+ - O reconhecimento de voz do Android NÃO existe dentro de aplicativos deste tipo: o botão "Tirar a letra da voz" pode não funcionar aqui. Para isso use a versão instalada pelo Chrome (FF-KARAOKE-Android-PWA.zip), ou a letra pela internet / marcar os tempos a tocar.
+ - Android 10 ou superior.
