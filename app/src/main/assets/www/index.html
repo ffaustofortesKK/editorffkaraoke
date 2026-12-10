@@ -47,6 +47,15 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 <button class="s" id="bMeu" style="background:#ff4f93;color:#000;font-weight:700">📂 Usar o meu instrumental (escolher ficheiro)</button><input type="file" id="fMeu" accept="audio/*" hidden>
 <button class="s" id="bProg" style="display:none">↩ Voltar a usar o instrumental do programa</button>
 <button class="s" id="bSepU" style="display:none">🎬 Usar o instrumental neste vídeo</button></div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:#FFD400">🎚 Faixas separadas (voz, bateria, baixo, piano…) — qualidade profissional</summary>
+<div class="st" style="color:#fff;line-height:1.45">Para a melhor qualidade, separe a música <b>uma vez</b> com um programa de inteligência artificial (por exemplo o <b>Ultimate Vocal Remover</b>, grátis, ou o <b>Demucs</b>) e escolha aqui cada faixa. Cada uma tem o seu volume. Se só tiver «voz» e «instrumental», ponha o instrumental em <b>Outros</b>.</div>
+<div style="display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap"><b style="min-width:150px">🎤 Voz</b><button class="s" id="fk_v" style="width:auto;margin:0;padding:6px 10px">Escolher ficheiro</button><input type="file" id="ff_v" accept="audio/*" hidden><span id="fn_v" style="font-size:12px;opacity:.7;flex:1;min-width:80px">—</span><input type="range" id="fv_v" min="0" max="150" value="100" style="flex:1;min-width:90px"><b id="fp_v" style="min-width:42px;text-align:right">100%</b><label style="margin:0"><input type="checkbox" id="fm_v"> mudo</label></div>
+<div style="display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap"><b style="min-width:150px">🥁 Bateria</b><button class="s" id="fk_d" style="width:auto;margin:0;padding:6px 10px">Escolher ficheiro</button><input type="file" id="ff_d" accept="audio/*" hidden><span id="fn_d" style="font-size:12px;opacity:.7;flex:1;min-width:80px">—</span><input type="range" id="fv_d" min="0" max="150" value="100" style="flex:1;min-width:90px"><b id="fp_d" style="min-width:42px;text-align:right">100%</b><label style="margin:0"><input type="checkbox" id="fm_d"> mudo</label></div>
+<div style="display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap"><b style="min-width:150px">🎸 Baixo</b><button class="s" id="fk_b" style="width:auto;margin:0;padding:6px 10px">Escolher ficheiro</button><input type="file" id="ff_b" accept="audio/*" hidden><span id="fn_b" style="font-size:12px;opacity:.7;flex:1;min-width:80px">—</span><input type="range" id="fv_b" min="0" max="150" value="100" style="flex:1;min-width:90px"><b id="fp_b" style="min-width:42px;text-align:right">100%</b><label style="margin:0"><input type="checkbox" id="fm_b"> mudo</label></div>
+<div style="display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap"><b style="min-width:150px">🎹 Piano</b><button class="s" id="fk_p" style="width:auto;margin:0;padding:6px 10px">Escolher ficheiro</button><input type="file" id="ff_p" accept="audio/*" hidden><span id="fn_p" style="font-size:12px;opacity:.7;flex:1;min-width:80px">—</span><input type="range" id="fv_p" min="0" max="150" value="100" style="flex:1;min-width:90px"><b id="fp_p" style="min-width:42px;text-align:right">100%</b><label style="margin:0"><input type="checkbox" id="fm_p"> mudo</label></div>
+<div style="display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap"><b style="min-width:150px">🎼 Outros instrumentos</b><button class="s" id="fk_o" style="width:auto;margin:0;padding:6px 10px">Escolher ficheiro</button><input type="file" id="ff_o" accept="audio/*" hidden><span id="fn_o" style="font-size:12px;opacity:.7;flex:1;min-width:80px">—</span><input type="range" id="fv_o" min="0" max="150" value="100" style="flex:1;min-width:90px"><b id="fp_o" style="min-width:42px;text-align:right">100%</b><label style="margin:0"><input type="checkbox" id="fm_o"> mudo</label></div>
+<button id="bMix" style="background:#FFD400">🎛 Misturar e usar estas faixas no vídeo</button><div class="st" id="sMix"></div></details>
+
 <div id="vOld" style="display:none">
 <label><input type="checkbox" id="vOn" checked> Remover a voz</label>
 <div style="display:flex;gap:6px"><button class="s" data-v="50">Suave</button><button class="s" data-v="80">Forte</button><button class="s" data-v="100">Máximo</button></div>
@@ -1003,6 +1012,31 @@ $('bWh').onclick=function(){
     w.postMessage({pcm:pcm,lg:lg,md:$('wM').value},[pcm.buffer]);
   }).catch(function(){st.textContent='Não consegui analisar o áudio.';st.className='st er';$('bWh').disabled=false;$('bExt').disabled=false})};
 
+/* ---- FAIXAS SEPARADAS ---- */
+var STEM={};
+['v','d','b','p','o'].forEach(function(k){
+  $('fk_'+k).onclick=function(){$('ff_'+k).click()};
+  $('ff_'+k).onchange=function(){var fl=this.files[0];if(!fl)return;STEM[k]=fl;$('fn_'+k).textContent=fl.name;this.value=''};
+  $('fv_'+k).oninput=function(){$('fp_'+k).textContent=this.value+'%'}});
+function decStem(fl,sr){return fl.arrayBuffer().then(function(ab){var AC=window.AudioContext||window.webkitAudioContext,c=new AC({sampleRate:sr});return c.decodeAudioData(ab).then(function(a){c.close();return a})})}
+$('bMix').onclick=function(){
+  var st=$('sMix'),ks=Object.keys(STEM).filter(function(k){return STEM[k]});
+  if(!ks.length){st.textContent='Escolha pelo menos uma faixa.';st.className='st er';return}
+  st.textContent='A ler as faixas…';st.className='st';var SR=44100;
+  Promise.all(ks.map(function(k){return decStem(STEM[k],SR)})).then(function(bufs){
+    var n=0,i,k;bufs.forEach(function(b){n=Math.max(n,b.length)});
+    var ins=[new Float32Array(n),new Float32Array(n)],vo=new Float32Array(n),temIns=false,temVoz=false;
+    ks.forEach(function(kk,ix){var b=bufs[ix],g=$('fm_'+kk).checked?0:(+$('fv_'+kk).value/100),l=b.getChannelData(0),r=b.numberOfChannels>1?b.getChannelData(1):l;
+      if(kk==='v'){temVoz=true;for(i=0;i<b.length;i++)vo[i]=(l[i]+r[i])/2}
+      else{temIns=true;for(i=0;i<b.length;i++){ins[0][i]+=l[i]*g;ins[1][i]+=r[i]*g}}});
+    var pv=1e-9;for(i=0;i<n;i++)if(Math.abs(vo[i])>pv)pv=Math.abs(vo[i]);if(temVoz){var gv=.9/pv;for(i=0;i<n;i++)vo[i]*=gv}
+    if(temIns){for(i=0;i<n;i++){for(k=0;k<2;k++){var c=ins[k][i];if(c>.85)c=.85+.15*Math.tanh((c-.85)/.15);else if(c<-.85)c=-.85-.15*Math.tanh((-c-.85)/.15);ins[k][i]=c}}}
+    var nm0=(nome||'musica').replace(/[^\wÀ-ɏ .-]+/g,'').trim()||'musica';
+    if(temVoz){SEP.v=wavBlob([vo],SR);SEP.nv=nm0+' - voz.wav';carregaVoz(new File([SEP.v],SEP.nv,{type:'audio/wav'}))}
+    if(temIns){SEP.i=wavBlob(ins,SR);SEP.ni=nm0+' - instrumental.wav';usaInstr(1)}
+    $('rSep').style.display='flex';
+    st.textContent='✔ Faixas misturadas e já no vídeo'+(temVoz?' (a voz serve para tirar a letra e ouvir).':'.')+(temIns?'':' Não pôs instrumentos: o vídeo continua com o som anterior.');st.className='st ok'
+  }).catch(function(e){st.textContent='Não consegui ler uma das faixas: '+String(e).slice(0,80);st.className='st er'})};
 /* ---- CRÉDITOS ---- */
 var PUB={"kty":"EC","crv":"P-256","x":"eFhItvKWt8qpAzVLJjTFF3MZyu-ugPRdaU1bgGl0iEY","y":"JWHpdy65c5NjAm8K6yt9XoQiKzzTXMUWj4i4bbwSPA4"},ZAP='244921204050',DEMO_N=3,DEMO_S=30,LK='ffk_lic',DK='ffk_dono',HK='ffk_hist',LIC=null,DONO=null,pubKey=null,USO=null,T0=0,TXT_ENC=new TextEncoder();
 function b64u(a){var q='',i;a=new Uint8Array(a);for(i=0;i<a.length;i++)q+=String.fromCharCode(a[i]);return btoa(q).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
