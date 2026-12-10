@@ -167,6 +167,10 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 <div style="display:flex;gap:8px"><button class="s" id="bP" disabled>▶ Ouvir / ver</button><button class="s" id="bS" disabled>⏹ Parar</button></div>
 <div style="display:flex;gap:8px;margin-top:6px;align-items:center"><b style="font-size:13px">Letra:</b><button class="s" id="bZm" style="width:auto;padding:8px 16px">A −</button><b id="zSv2" style="min-width:48px;text-align:center">100%</b><button class="s" id="bZp" style="width:auto;padding:8px 16px">A +</button><span style="width:10px"></span><button class="s" id="bYs" style="width:auto;padding:8px 16px" title="Subir a letra">▲</button><button class="s" id="bYd" style="width:auto;padding:8px 16px" title="Descer a letra">▼</button></div>
 <div style="display:flex;gap:8px;margin-top:6px"><button class="s" id="bMv">🎤 Voz: a ouvir</button><button class="s" id="bMi">🎼 Instrumental: a ouvir</button></div>
+<div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button class="s" id="bCo">🎶 Escolher os coros (ficheiro à parte)</button><input type="file" id="fCo" accept="audio/*,video/*" hidden><button class="s" id="bMc" style="display:none">🎶 Coros: a ouvir</button></div>
+<label id="lCoV" style="display:none;margin-top:6px"><input type="checkbox" id="cCoV"> Pôr os coros também no vídeo</label>
+<div class="st" id="sCo">Coros: se tiver só os coros num ficheiro (por exemplo tirado com o Ultimate Vocal Remover, modelo Karaoke), escolha-o aqui. Tem a sua própria linha: pode ouvi-los ou silenciá-los, e só entram no vídeo se marcar a opção.</div>
+<audio id="ac" preload="auto" style="display:none"></audio>
 <div class="st" style="margin-top:4px">A música toca normal (voz + instrumental). Carregue para silenciar a voz ou o instrumental: só muda o que você ouve. O vídeo criado leva sempre só o instrumental.</div>
 <input type="range" id="sk" min="0" max="1000" value="0" disabled><div class="st" id="tm">0:00 / 0:00</div></div>
 </div>
@@ -299,19 +303,19 @@ function iniAudio(){
   s.connect(dry);dry.connect(mk);wet.connect(mk);mk.connect(e1);e1.connect(e2);var sh=ctx.createBiquadFilter();sh.type='lowshelf';sh.frequency.value=200;e2.connect(sh);sh.connect(lim);lim.connect(out);
   lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.003;
   var dest=ctx.createMediaStreamDestination();out.connect(dest);out.connect(mon);mon.connect(ctx.destination);
-  var md=GN(1);md.channelCount=1;md.channelCountMode='explicit';var hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=150;lp.type='lowpass';lp.frequency.value=4500;var spk=ctx.createMediaStreamDestination();s.connect(md);md.connect(hp);hp.connect(lp);var cm=ctx.createDynamicsCompressor();cm.threshold.value=-40;cm.knee.value=20;cm.ratio.value=5;cm.attack.value=.005;cm.release.value=.2;var mg=GN(1.8);lp.connect(cm);cm.connect(mg);mg.connect(spk);var avs=ctx.createMediaElementSource($('av')),avg=GN(0);avs.connect(avg);avg.connect(ctx.destination);avs.connect(cm);
-  G={dry:dry,wet:wet,out:out,mon:mon,dest:dest,e1:e1,e2:e2,sh:sh,spk:spk,avg:avg};
+  var md=GN(1);md.channelCount=1;md.channelCountMode='explicit';var hp=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=150;lp.type='lowpass';lp.frequency.value=4500;var spk=ctx.createMediaStreamDestination();s.connect(md);md.connect(hp);hp.connect(lp);var cm=ctx.createDynamicsCompressor();cm.threshold.value=-40;cm.knee.value=20;cm.ratio.value=5;cm.attack.value=.005;cm.release.value=.2;var mg=GN(1.8);lp.connect(cm);cm.connect(mg);mg.connect(spk);var avs=ctx.createMediaElementSource($('av')),avg=GN(0);avs.connect(avg);avg.connect(ctx.destination);avs.connect(cm);var acs=ctx.createMediaElementSource($('ac')),acg=GN(0),acr=GN(0);acs.connect(acg);acg.connect(ctx.destination);acs.connect(acr);acr.connect(out);
+  G={dry:dry,wet:wet,out:out,mon:mon,dest:dest,e1:e1,e2:e2,sh:sh,spk:spk,avg:avg,acg:acg,acr:acr};
   var u='data:text/javascript;base64,'+btoa(unescape(encodeURIComponent('('+VRW.toString()+')()')));
   return ctx.audioWorklet.addModule(u).then(function(){
     var n=new AudioWorkletNode(ctx,'ffk-vr',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});s.connect(n);n.connect(wet);G.node=n;aplica()
   }).catch(function(e){$('sV').textContent='⚠ Não foi possível iniciar o filtro de voz: '+String(e).slice(0,80);$('sV').className='st er'});
 }
-var MUV=true,MUI=false;
+var MUV=true,MUI=false,MUC=true,coDur=0,coUrl='';
 function aplica(){
   if(!G.dry)return;var on=$('vOn').checked,f=on?$('vF').value/100:0,w=f>0&&!!G.node&&!mono;
   var co=$('vC').checked;if(G.node)G.node.port.postMessage({f:f,lo:+$('vB').value,hi:5000,cl:co?.68:.3,cw:co?.27:.4,pr:$('vP').value/100});G.out.gain.value=$('vV').value/100;G.sh.gain.value=+$('vG').value;
   G.dry.gain.value=w?0:1;G.wet.gain.value=w?1:0;var d=(on&&mono)?-f*9:0;G.e1.gain.value=d;G.e2.gain.value=d;
-  G.mon.gain.value=(($('mOn').checked||!gravando)&&!MUI)?1:0;if(G.avg)G.avg.gain.value=MUV?1:0;
+  G.mon.gain.value=(($('mOn').checked||!gravando)&&!MUI)?1:0;if(G.avg)G.avg.gain.value=MUV?1:0;if(G.acg){G.acg.gain.value=MUC?1:0;G.acr.gain.value=$('cCoV').checked?1:0}
 }
 ['vOn','vF','vB','mOn','vV','vG','vC','vP'].forEach(function(i){$(i).oninput=$(i).onchange=function(){$('vFv').textContent=$('vF').value;$('vBv').textContent=$('vB').value;$('vVv').textContent=$('vV').value;$('vGv').textContent=$('vG').value;$('vPv').textContent=$('vP').value;aplica()}});
 Array.prototype.forEach.call(document.querySelectorAll('[data-v]'),function(b){b.onclick=function(){$('vF').value=b.getAttribute('data-v');$('vOn').checked=true;$('vF').oninput()}});
@@ -648,10 +652,18 @@ function desenha(t){
   if(HOV&&!gravando&&!OUT.on)puxadores();
   if(dur){x.fillStyle='#ffffff22';x.fillRect(0,H-6,W,6);x.fillStyle='#ff4f93';x.fillRect(0,H-6,W*Math.min(1,t/dur),6)}
 }
-function sincVoz(){if(EXT.on)return;
+function sincCo(){var ac=$('ac');if(coDur&&(MUC||$('cCoV').checked)&&!v.paused){if(ac.paused){ac.currentTime=v.currentTime;var p=ac.play();if(p&&p.catch)p.catch(function(){})}else if(Math.abs(ac.currentTime-v.currentTime)>.15)ac.currentTime=v.currentTime}else if(!ac.paused)ac.pause()}
+function sincVoz(){if(EXT.on)return;sincCo();
   if(MUV&&avDur&&!v.paused){if(av.paused){av.currentTime=v.currentTime;var p=av.play();if(p&&p.catch)p.catch(function(){})}else if(Math.abs(av.currentTime-v.currentTime)>.15)av.currentTime=v.currentTime}
   else if(!av.paused)av.pause()}
 function pintaMute(){var a=$('bMv'),b=$('bMi');a.textContent=MUV?'🎤 Voz: a ouvir':'🔇 Voz: silenciada';a.style.background=MUV?'':'#ff4f93';a.style.color=MUV?'':'#000';b.textContent=MUI?'🔇 Instrumental: silenciado':'🎼 Instrumental: a ouvir';b.style.background=MUI?'#ff4f93':'';b.style.color=MUI?'#000':''}
+function pintaCo(){var b=$('bMc');b.textContent=MUC?'🎶 Coros: a ouvir':'🔇 Coros: silenciados';b.style.background=MUC?'':'#ff4f93';b.style.color=MUC?'':'#000'}
+$('bCo').onclick=function(){$('fCo').click()};
+$('fCo').onchange=function(){var fl=this.files[0];if(!fl)return;var ac=$('ac');if(coUrl)URL.revokeObjectURL(coUrl);coUrl=URL.createObjectURL(fl);coDur=0;ac.src=coUrl;
+  ac.onloadedmetadata=function(){coDur=ac.duration||0;$('bMc').style.display='';$('lCoV').style.display='block';pintaCo();$('sCo').textContent='✔ Coros: '+fl.name+' ('+fmt(coDur)+'). Fica numa linha à parte: ouve-se com a música, e só entra no vídeo se marcar a opção.';$('sCo').className='st ok';iniAudio().then(function(){aplica();sincVoz()})};
+  ac.onerror=function(){coDur=0;$('sCo').textContent='Não consegui abrir esse ficheiro de coros.';$('sCo').className='st er'};this.value=''};
+$('bMc').onclick=function(){MUC=!MUC;pintaCo();iniAudio().then(function(){if(ctx.state==='suspended')ctx.resume();aplica();sincVoz()})};
+$('cCoV').onchange=function(){iniAudio().then(function(){aplica();sincVoz()})};
 $('bMv').onclick=function(){MUV=!MUV;pintaMute();iniAudio().then(function(){if(ctx.state==='suspended')ctx.resume();aplica();sincVoz()})};
 $('bMi').onclick=function(){MUI=!MUI;pintaMute();iniAudio().then(function(){aplica()})};
 var IDL=0;function frame(){sincVoz();if(v.paused&&!gravando&&!OUT.on&&!(window.FORCA)){if(++IDL%5!==1)return}else IDL=0;edMarca(ref().currentTime||0);if(OUT.on)desenhaFim((performance.now()-OUT.t0)/1000);else desenha(v.currentTime||0);if(dur&&!gravando){$('sk').value=(v.currentTime/dur*1000)||0}$('tm').textContent=fmt(v.currentTime)+' / '+fmt(dur)}
@@ -1087,6 +1099,7 @@ function limparTudo(){
   try{if(EXT.on)extFim('',false,true)}catch(e){}$('mdl').style.display='none';EXT.W=[];EXT.sess={};$('eT').value='';$('eV').value='';$('sE').textContent='A música toca do princípio e a letra vai aparecendo.';$('sE').className='st';paraFim();if(gravando&&rec){rec.ondataavailable=null;rec.onstop=function(){gravando=false};v.onended=null;try{rec.stop()}catch(e){}clearInterval(window._pi);gravando=false}
   try{v.pause();v.removeAttribute('src');v.load()}catch(e){}if(url){URL.revokeObjectURL(url);url=''}
   var b=$('bv');try{b.pause();b.removeAttribute('src');b.load()}catch(e){}if(bgUrl){URL.revokeObjectURL(bgUrl);bgUrl=''}
+  try{$('ac').pause();$('ac').removeAttribute('src');$('ac').load()}catch(e){}if(coUrl){URL.revokeObjectURL(coUrl);coUrl=''}coDur=0;$('bMc').style.display='none';$('lCoV').style.display='none';$('cCoV').checked=false;MUC=true;
   try{av.pause();av.removeAttribute('src');av.load()}catch(e){}if(avUrl){URL.revokeObjectURL(avUrl);avUrl=''}avDur=0;$('sVz').textContent='Se tiver a voz separada do instrumental, escolha-a aqui e tire a letra a partir dela. Não precisa de escolher a música: depois guarde a letra e use-a no instrumental.';$('sVz').className='st';
   JOINED=false;SEP.used=false;SEP.mine=false;AUTO.n++;AUTO.on=false;FOUND=null;$('bJ').textContent='🌐 Usar a legenda da internet no vídeo';SEP.v=SEP.i=null;$('rSep').style.display='flex';$('sSep').textContent='Escolha a música no passo 1: a separação começa sozinha. Depois de separar, o instrumental e a voz vão logo para o editor do vídeo.';$('sSep').className='st';
   QC='';try{$('sCand').innerHTML=''}catch(x){}bgOk=false;bgKind='';bgImg=null;LC=null;bgZ=1;bgX=bgY=0;dur=0;subs=[];plainPend=null;temVideo=false;mono=false;nome='karaoke';tocouT=tocouA=false;
