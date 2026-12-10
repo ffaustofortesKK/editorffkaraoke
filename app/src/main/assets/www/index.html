@@ -33,7 +33,7 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 <button class="s" id="bSep">✂ Separar agora a voz e os instrumentos</button>
 <div class="st" id="sSep">Escolha a música no passo 1: a separação começa sozinha. Depois de separar, o instrumental e a voz vão logo para o editor do vídeo.</div>
 <div style="margin-top:8px;padding:8px;border:1px solid #333;border-radius:8px">
-<label>Tipo de instrumental:</label><select id="iMod"><option value="o" selected>🥁 Com bateria e todos os instrumentos (o original do programa)</option><option value="a">Voz mais apagada (pode enfraquecer bateria e piano)</option></select>
+<label>Tipo de instrumental:</label><select id="iMod"><option value="b" selected>⚖ Equilíbrio: bateria e instrumentos presentes, voz bem apagada (recomendado)</option><option value="o">🥁 Com bateria e todos os instrumentos (o original do programa)</option><option value="a">Voz mais apagada (pode enfraquecer bateria e piano)</option></select>
 <div id="iAv" style="display:none">
 <label>Tirar a voz ↔ proteger os instrumentos: <b id="iRv">40</b>% <span class="st" style="display:inline">(menos = guitarra e piano mais cheios; mais = voz mais apagada)</span></label><input type="range" id="iR" min="0" max="100" value="40">
 <label>Graves do instrumental: <b id="iGv">-4</b> dB</label><input type="range" id="iG" min="-12" max="6" value="-4">
@@ -761,7 +761,7 @@ function sepUm(buf,inv,P){
 function sepPasso(buf,inv){
   var lo=+$('vB').value;
   if(inv)return sepUm(buf,1,{lo:lo,hi:5000,cl:$('vC').checked?.68:.3,cw:$('vC').checked?.27:.4,pr:$('vP').value/100});
-  if($('iMod').value==='o')return sepUm(buf,0,{lo:lo,hi:5000,cl:.3,cw:.4,pr:.7});var q=+$('iR').value/100;return sepUm(buf,0,{lo:lo,hi:8000,cl:.3-.25*q,cw:.5,pr:.95-.1*q})}
+  if($('iMod').value==='o')return sepUm(buf,0,{lo:lo,hi:5000,cl:.3,cw:.4,pr:.7});if($('iMod').value==='b')return sepUm(buf,0,{lo:lo,hi:6500,cl:.18,cw:.45,pr:.8});var q=+$('iR').value/100;return sepUm(buf,0,{lo:lo,hi:8000,cl:.3-.25*q,cw:.5,pr:.95-.1*q})}
 $('bSep').onclick=function(){separa()};
 /* Refina o instrumental: tira os restos da voz (eco/reverberação) usando a própria voz separada como modelo. */
 function refinaInstr(ins,vm,sr,P,onP,done){
@@ -811,8 +811,13 @@ function separa(){
     var sr=a.sampleRate;st.textContent='A separar o instrumental… (pode demorar)';
     return sepPasso(a,0).then(function(ins){st.textContent='A separar a voz… (pode demorar)';return sepPasso(a,1).then(function(vo){
       var m=new Float32Array(vo[0].length),pk=1e-9,pi=1e-9,k;for(k=0;k<m.length;k++){m[k]=(vo[0][k]+vo[1][k])/2;if(Math.abs(m[k])>pk)pk=Math.abs(m[k])}SEP.env=envVoz(m,sr);
-      return new Promise(function(res){if($('iMod').value==='o'){res(ins);return}st.textContent='A limpar os restos da voz…';refinaInstr(ins,m,sr,{kap:.04+.32*(+$('iR').value/100)},function(p){st.textContent='A limpar os restos da voz… '+Math.round(p*100)+'%'},res)}).then(function(ins){
-      if($('iMod').value!=='o')eqIns(ins,sr);for(k=0;k<ins[0].length;k++){pi=Math.max(pi,Math.abs(ins[0][k]),Math.abs(ins[1][k]))}
+      return new Promise(function(res){if($('iMod').value==='o'){res(ins);return}st.textContent='A limpar os restos da voz…';refinaInstr(ins,m,sr,{kap:$('iMod').value==='b'?.12:.04+.32*(+$('iR').value/100)},function(p){st.textContent='A limpar os restos da voz… '+Math.round(p*100)+'%'},res)}).then(function(ins){
+      if($('iMod').value==='a')eqIns(ins,sr);
+      /* volume: o instrumental sai mais baixo que a música; iguala-o ao volume original, com limitador suave */
+      var so=0,si=0,n2=ins[0].length,l0=a.getChannelData(0),r0=a.getChannelData(1);for(k=0;k<n2;k+=3){so+=l0[k]*l0[k]+r0[k]*r0[k];si+=ins[0][k]*ins[0][k]+ins[1][k]*ins[1][k]}
+      var gl=Math.sqrt((so+1e-9)/(si+1e-9));gl=Math.max(1,Math.min(4,gl));
+      for(k=0;k<n2;k++){var c0=ins[0][k]*gl,c1=ins[1][k]*gl;if(c0>.85)c0=.85+.15*Math.tanh((c0-.85)/.15);else if(c0<-.85)c0=-.85-.15*Math.tanh((-c0-.85)/.15);if(c1>.85)c1=.85+.15*Math.tanh((c1-.85)/.15);else if(c1<-.85)c1=-.85-.15*Math.tanh((-c1-.85)/.15);ins[0][k]=c0;ins[1][k]=c1}
+      for(k=0;k<n2;k++){pi=Math.max(pi,Math.abs(ins[0][k]),Math.abs(ins[1][k]))}
       var gv=.9/pk,gi=pi>.98?.98/pi:1;for(k=0;k<m.length;k++)m[k]*=gv;if(gi!==1)for(k=0;k<ins[0].length;k++){ins[0][k]*=gi;ins[1][k]*=gi}
       SEP.v=wavBlob([m],sr);SEP.i=wavBlob(ins,sr);
       var nm0=(nome||'musica').replace(/[^\wÀ-ɏ .-]+/g,'').trim()||'musica';SEP.nv=nm0+' - voz.wav';SEP.ni=nm0+' - instrumental.wav';
@@ -826,7 +831,7 @@ function eqFiltro(x,sr,tipo,f0,dB,Q){var A=Math.pow(10,dB/40),w=2*Math.PI*f0/sr,
   return biq(x,1+al*A,-2*c,1-al*A,1+al/A,-2*c,1-al/A)}
 function eqIns(ins,sr){var g=+$('iG').value,m=+$('iM').value,c;for(c=0;c<2;c++){var y=ins[c];if(g)y=eqFiltro(y,sr,'ls',220,g,.7);if(m)y=eqFiltro(y,sr,'pk',1400,m,.45);ins[c]=y}}
 $('iR').oninput=function(){$('iRv').textContent=this.value};$('iG').oninput=function(){$('iGv').textContent=this.value};$('iM').oninput=function(){$('iMv').textContent=(this.value>0?'+':'')+this.value};
-$('bRe').onclick=function(){separa()};$('iMod').onchange=function(){$('iAv').style.display=this.value==='a'?'block':'none'};
+$('bRe').onclick=function(){separa()};$('iMod').onchange=function(){$('iAv').style.display=this.value==='a'?'block':'none'};$('iAv').style.display=$('iMod').value==='a'?'block':'none';
 function guardaBlob(bl,nm,fim){
   function dl(){var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nm;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);fim('✔ '+nm+' foi para a pasta de Transferências do navegador.')}
   if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:nm,types:[{description:'Áudio WAV',accept:{'audio/wav':['.wav']}}]}).then(function(h){return h.createWritable().then(function(w){return w.write(bl).then(function(){return w.close()})}).then(function(){fim('✔ Guardado: '+h.name)})}).catch(function(e){if(e&&e.name==='AbortError')return;dl()})}else dl()}
