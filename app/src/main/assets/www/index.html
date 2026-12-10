@@ -167,9 +167,9 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 <div style="display:flex;gap:8px"><button class="s" id="bP" disabled>▶ Ouvir / ver</button><button class="s" id="bS" disabled>⏹ Parar</button></div>
 <div style="display:flex;gap:8px;margin-top:6px;align-items:center"><b style="font-size:13px">Letra:</b><button class="s" id="bZm" style="width:auto;padding:8px 16px">A −</button><b id="zSv2" style="min-width:48px;text-align:center">100%</b><button class="s" id="bZp" style="width:auto;padding:8px 16px">A +</button><span style="width:10px"></span><button class="s" id="bYs" style="width:auto;padding:8px 16px" title="Subir a letra">▲</button><button class="s" id="bYd" style="width:auto;padding:8px 16px" title="Descer a letra">▼</button></div>
 <div style="display:flex;gap:8px;margin-top:6px"><button class="s" id="bMv">🎤 Voz: a ouvir</button><button class="s" id="bMi">🎼 Instrumental: a ouvir</button></div>
-<div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button class="s" id="bCo">🎶 Escolher os coros (ficheiro à parte)</button><input type="file" id="fCo" accept="audio/*,video/*" hidden><button class="s" id="bMc" style="display:none">🎶 Coros: a ouvir</button></div>
-<label id="lCoV" style="display:none;margin-top:6px"><input type="checkbox" id="cCoV"> Pôr os coros também no vídeo</label>
-<div class="st" id="sCo">Coros: se tiver só os coros num ficheiro (por exemplo tirado com o Ultimate Vocal Remover, modelo Karaoke), escolha-o aqui. Tem a sua própria linha: pode ouvi-los ou silenciá-los, e só entram no vídeo se marcar a opção.</div>
+<div style="display:none"><button class="s" id="bCo">🎶 Escolher os coros (ficheiro à parte)</button><input type="file" id="fCo" accept="audio/*,video/*" hidden><button class="s" id="bMc" style="display:none">🎶 Coros: a ouvir</button></div>
+<label id="lCoV" style="display:none !important"><input type="checkbox" id="cCoV"> Pôr os coros também no vídeo</label>
+<div class="st" id="sCo" style="display:none">Coros: se tiver só os coros num ficheiro (por exemplo tirado com o Ultimate Vocal Remover, modelo Karaoke), escolha-o aqui. Tem a sua própria linha: pode ouvi-los ou silenciá-los, e só entram no vídeo se marcar a opção.</div>
 <audio id="ac" preload="auto" style="display:none"></audio>
 <div class="st" style="margin-top:4px">A música toca normal (voz + instrumental). Carregue para silenciar a voz ou o instrumental: só muda o que você ouve. O vídeo criado leva sempre só o instrumental.</div>
 <input type="range" id="sk" min="0" max="1000" value="0" disabled><div class="st" id="tm">0:00 / 0:00</div></div>
@@ -660,7 +660,7 @@ function pintaMute(){var a=$('bMv'),b=$('bMi');a.textContent=MUV?'🎤 Voz: a ou
 function pintaCo(){var b=$('bMc');b.textContent=MUC?'🎶 Coros: a ouvir':'🔇 Coros: silenciados';b.style.background=MUC?'':'#ff4f93';b.style.color=MUC?'':'#000'}
 $('bCo').onclick=function(){$('fCo').click()};
 $('fCo').onchange=function(){var fl=this.files[0];if(!fl)return;var ac=$('ac');if(coUrl)URL.revokeObjectURL(coUrl);coUrl=URL.createObjectURL(fl);coDur=0;ac.src=coUrl;
-  ac.onloadedmetadata=function(){coDur=ac.duration||0;$('bMc').style.display='';$('lCoV').style.display='block';pintaCo();$('sCo').textContent='✔ Coros: '+fl.name+' ('+fmt(coDur)+'). Fica numa linha à parte: ouve-se com a música, e só entra no vídeo se marcar a opção.';$('sCo').className='st ok';iniAudio().then(function(){aplica();sincVoz()})};
+  ac.onloadedmetadata=function(){coDur=ac.duration||0;$('bMc').style.display='';$('lCoV').style.display='none';pintaCo();$('sCo').textContent='✔ Coros: '+fl.name+' ('+fmt(coDur)+'). Fica numa linha à parte: ouve-se com a música, e só entra no vídeo se marcar a opção.';$('sCo').className='st ok';iniAudio().then(function(){aplica();sincVoz()})};
   ac.onerror=function(){coDur=0;$('sCo').textContent='Não consegui abrir esse ficheiro de coros.';$('sCo').className='st er'};this.value=''};
 $('bMc').onclick=function(){MUC=!MUC;pintaCo();iniAudio().then(function(){if(ctx.state==='suspended')ctx.resume();aplica();sincVoz()})};
 $('cCoV').onchange=function(){iniAudio().then(function(){aplica();sincVoz()})};
