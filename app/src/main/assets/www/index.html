@@ -31,7 +31,7 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 <div class="card"><h3><i>2</i> Voz e instrumental (automático)</h3>
 <div class="st">Ao escolher a música, o programa <b>separa sozinho</b> a voz do instrumental, tira a letra a partir da voz e põe a letra no vídeo, com o instrumental como música.</div>
 <button class="s" id="bSep">✂ Separar agora a voz e os instrumentos</button>
-<div class="st" id="sSep">Escolha a música no passo 1: a separação começa sozinha. Depois de separar, o instrumental e a voz vão logo para o editor do vídeo.</div>
+<div class="st" id="sSep">Escolha a música no passo 1. Para tirar a voz, carregue em «🎤 Voz: a ouvir» no editor do vídeo: o programa separa a voz e passa a usar só o instrumental.</div>
 <div style="margin-top:8px;padding:8px;border:1px solid #333;border-radius:8px">
 <label>Tipo de instrumental:</label><select id="iMod"><option value="b" selected>⚖ Equilíbrio: bateria e instrumentos presentes, voz bem apagada (recomendado)</option><option value="o">🥁 Com bateria e todos os instrumentos (o original do programa)</option><option value="a">Voz mais apagada (pode enfraquecer bateria e piano)</option></select>
 <div id="iAv" style="display:none">
@@ -80,7 +80,7 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 
 </div>
 <div class="card"><h3><i>3</i> Letra (tirada da voz)</h3>
-<button class="s" id="bExt" style="background:#FFD400;color:#000;font-weight:800">🎤 Tirar a letra da voz</button>
+<button class="s" id="bExt" style="display:none;background:#FFD400;color:#000;font-weight:800">🎤 Tirar a letra da voz</button>
 <div class="st" id="sE">A música toca do princípio e a letra vai aparecendo.</div>
 <label>🎤 Idioma da letra (a letra é tirada da voz separada)</label>
 <select id="eL"><option value="pt-PT">Português (Portugal / Angola)</option><option value="pt-BR">Português (Brasil)</option><option value="en-US">Inglês</option><option value="fr-FR">Francês</option><option value="es-ES">Espanhol</option></select>
@@ -91,7 +91,7 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 <div style="display:flex;gap:4px"><button class="s" data-o="-0.5" style="width:auto;flex:1">⏪ −0,5</button><button class="s" data-o="-0.1" style="width:auto;flex:1">◀ −0,1</button><button class="s" data-o="0" style="width:auto;flex:1">Zero</button><button class="s" data-o="0.1" style="width:auto;flex:1">+0,1 ▶</button><button class="s" data-o="0.5" style="width:auto;flex:1">+0,5 ⏩</button></div>
 </div>
 <div class="card"><h3>📴 Sem internet: escrever a letra e marcar os tempos</h3>
-<div class="st">Tudo neste programa funciona <b>sem internet</b>, menos «Procurar a letra na internet» e «Tirar a letra da voz» (essas precisam de ligação). Sem internet, escreva ou cole a letra (uma linha por verso), carregue em <b>Começar</b> e, quando a música tocar, carregue em <b>MARCAR</b> (ou na tecla <b>M</b>) no instante em que cada verso começa.</div>
+<div class="st">Tudo neste programa funciona <b>sem internet</b>, menos «Procurar a letra na internet» (precisa de ligação). Sem internet, escreva ou cole a letra (uma linha por verso), carregue em <b>Começar</b> e, quando a música tocar, carregue em <b>MARCAR</b> (ou na tecla <b>M</b>) no instante em que cada verso começa.</div>
 <textarea id="oTx" rows="6" placeholder="Escreva ou cole aqui a letra, um verso por linha…" style="width:100%;box-sizing:border-box;background:#0d0d0d;color:#fff;border:1px solid #333;border-radius:8px;padding:8px;font:inherit"></textarea>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="s" id="oIni" style="width:auto">▶ Começar a marcar</button><button class="s" id="oMk" style="width:auto;background:#ff4f93;color:#000;font-weight:700" disabled>👆 MARCAR (tecla M)</button><button class="s" id="oUn" style="width:auto" disabled>↩ Desfazer</button><button class="s" id="oFim" style="width:auto" disabled>✔ Terminar</button></div>
 <div class="st" id="oSt" style="margin-top:6px">Primeiro escolha a música (passo 1).</div></div>
@@ -328,14 +328,14 @@ function carregaMusica(f,sem){
   if(!tocouT)$('tT').value=(pp.length>1?pp.slice(1).join(' - '):pp[0]).trim();if(!tocouA)$('tA').value=pp.length>1?pp[0].trim():'';
   $('sM').textContent='A carregar…';$('sM').className='st';
   v.onloadedmetadata=function(){dur=v.duration;if(plainPend)espalha(plainPend.t,plainPend.n);temVideo=v.videoWidth>0;$('sM').textContent='✔ '+f.name+' ('+fmt(dur)+(temVideo?', com imagem':', só áudio')+')';$('sM').className='st ok';
-    $('big').disabled=false;$('bP').disabled=false;$('bS').disabled=false;$('sk').disabled=false;if(!sem)$('sC').textContent='Pronto. Escolha a legenda e carregue em CRIAR.';
+    $('big').disabled=false;$('bP').disabled=false;$('bS').disabled=false;$('sk').disabled=false;if(!sem)$('sC').textContent='Pronto. A música está com a voz original. Para tirar a voz, carregue em «🎤 Voz: a ouvir» no editor do vídeo.';
     f.arrayBuffer().then(function(b){var AC=window.AudioContext||window.webkitAudioContext,c=new AC();return c.decodeAudioData(b).then(function(a){c.close();
       if(a.numberOfChannels<2){mono=true}else{var l=a.getChannelData(0),r=a.getChannelData(1),d=0,e=1e-9,i,st=Math.max(1,Math.floor(l.length/200000));for(i=0;i<l.length;i+=st){d+=Math.abs(l[i]-r[i]);e+=Math.abs(l[i])+Math.abs(r[i])}mono=(d/e<.01)}
       $('sV').textContent=mono?'⚠ Esta música é mono (os dois lados iguais): a voz não pode ser separada de verdade. Faço só uma atenuação das frases médias.':'✔ Música em estéreo: a remoção da voz funciona bem.';$('sV').className='st '+(mono?'er':'ok');aplica()
     })}).catch(function(){$('sV').textContent='';});
   };
   v.onerror=function(){$('sM').textContent='Não consegui abrir este ficheiro.';$('sM').className='st er'};
-  if(!sem)autoStart();
+  if(!sem){AUTO.n++;AUTO.on=false;SEP.v=SEP.i=null;SEP.used=false;SEP.mine=false;try{av.pause();av.removeAttribute('src');av.load()}catch(e){}if(avUrl){URL.revokeObjectURL(avUrl);avUrl=''}avDur=0;MUV=true;pintaMute();$('sC').textContent='Pronto. A música está com a voz original. Para tirar a voz, carregue em «🎤 Voz: a ouvir» no editor do vídeo.'}
 }
 $('bL').onclick=function(){$('fL').click()};
 function espalha(txt,nm){
@@ -664,7 +664,9 @@ $('fCo').onchange=function(){var fl=this.files[0];if(!fl)return;var ac=$('ac');i
   ac.onerror=function(){coDur=0;$('sCo').textContent='Não consegui abrir esse ficheiro de coros.';$('sCo').className='st er'};this.value=''};
 $('bMc').onclick=function(){MUC=!MUC;pintaCo();iniAudio().then(function(){if(ctx.state==='suspended')ctx.resume();aplica();sincVoz()})};
 $('cCoV').onchange=function(){iniAudio().then(function(){aplica();sincVoz()})};
-$('bMv').onclick=function(){MUV=!MUV;pintaMute();iniAudio().then(function(){if(ctx.state==='suspended')ctx.resume();aplica();sincVoz()})};
+$('bMv').onclick=function(){
+  if(!SEP.i&&!avDur){if(SEP.busy){$('sC').textContent='A separar a voz… espere um pouco.';return}if(!url)return;MUV=false;pintaMute();autoStart();return}
+  MUV=!MUV;pintaMute();iniAudio().then(function(){if(ctx.state==='suspended')ctx.resume();aplica();sincVoz()})};
 $('bMi').onclick=function(){MUI=!MUI;pintaMute();iniAudio().then(function(){aplica()})};
 var IDL=0;function frame(){sincVoz();if(v.paused&&!gravando&&!OUT.on&&!(window.FORCA)){if(++IDL%5!==1)return}else IDL=0;edMarca(ref().currentTime||0);if(OUT.on)desenhaFim((performance.now()-OUT.t0)/1000);else desenha(v.currentTime||0);if(dur&&!gravando){$('sk').value=(v.currentTime/dur*1000)||0}$('tm').textContent=fmt(v.currentTime)+' / '+fmt(dur)}
 var tk=null;try{var wb=new Blob(['setInterval(function(){postMessage(1)},33)'],{type:'text/javascript'});tk=new Worker(URL.createObjectURL(wb));tk.onmessage=frame}catch(e){setInterval(frame,33)}
@@ -877,8 +879,8 @@ function autoStart(){
     if(id!==AUTO.n)return;
     if(JOINED){autoFim(id);return}
     if(subs.length&&!subs[0].aprox&&!(FOUND&&subs[0].x===FOUND[0].x)){sC.textContent='✔ Letra do ficheiro escolhido. A usar o instrumental no vídeo…';autoFim(id);return}
-    if(!SEP.v){sC.textContent='Não consegui separar a voz: ficou a música original com a remoção da voz.';sC.className='st er';return}
-    usaInstr();sC.textContent='✔ Voz e instrumental separados e já no editor do vídeo. Carregue em «Tirar a letra da voz» (passo 3) para pôr a letra no vídeo.';sC.className='st ok';return;var n=0;(function esp(){if(avDur||n++>50){go()}else setTimeout(esp,100)})();
+    if(!SEP.v){MUV=true;pintaMute();sC.textContent='Não consegui separar a voz: ficou a música original.';sC.className='st er';return}
+    usaInstr();sC.textContent='✔ Voz tirada: o vídeo usa só o instrumental. Pode ouvir a voz de novo no botão «Voz».';sC.className='st ok';return;var n=0;(function esp(){if(avDur||n++>50){go()}else setTimeout(esp,100)})();
     function go(){
       if(id!==AUTO.n)return;
       if(!SRC()){$('sE').textContent='Este navegador não tem reconhecimento de voz (use o Chrome ou o Edge). A letra não foi tirada.';$('sE').className='st er';autoFim(id);return}
@@ -1101,7 +1103,7 @@ function limparTudo(){
   var b=$('bv');try{b.pause();b.removeAttribute('src');b.load()}catch(e){}if(bgUrl){URL.revokeObjectURL(bgUrl);bgUrl=''}
   try{$('ac').pause();$('ac').removeAttribute('src');$('ac').load()}catch(e){}if(coUrl){URL.revokeObjectURL(coUrl);coUrl=''}coDur=0;$('bMc').style.display='none';$('lCoV').style.display='none';$('cCoV').checked=false;MUC=true;
   try{av.pause();av.removeAttribute('src');av.load()}catch(e){}if(avUrl){URL.revokeObjectURL(avUrl);avUrl=''}avDur=0;$('sVz').textContent='Se tiver a voz separada do instrumental, escolha-a aqui e tire a letra a partir dela. Não precisa de escolher a música: depois guarde a letra e use-a no instrumental.';$('sVz').className='st';
-  JOINED=false;SEP.used=false;SEP.mine=false;AUTO.n++;AUTO.on=false;FOUND=null;$('bJ').textContent='🌐 Usar a legenda da internet no vídeo';SEP.v=SEP.i=null;$('rSep').style.display='flex';$('sSep').textContent='Escolha a música no passo 1: a separação começa sozinha. Depois de separar, o instrumental e a voz vão logo para o editor do vídeo.';$('sSep').className='st';
+  JOINED=false;SEP.used=false;SEP.mine=false;AUTO.n++;AUTO.on=false;FOUND=null;$('bJ').textContent='🌐 Usar a legenda da internet no vídeo';SEP.v=SEP.i=null;$('rSep').style.display='flex';$('sSep').textContent='Escolha a música no passo 1. Para tirar a voz, carregue em «🎤 Voz: a ouvir» no editor do vídeo: o programa separa a voz e passa a usar só o instrumental.';$('sSep').className='st';
   QC='';try{$('sCand').innerHTML=''}catch(x){}bgOk=false;bgKind='';bgImg=null;LC=null;bgZ=1;bgX=bgY=0;dur=0;subs=[];plainPend=null;temVideo=false;mono=false;nome='karaoke';tocouT=tocouA=false;
   try{localStorage.removeItem('ffkc_logo');localStorage.removeItem('ffkc_est')}catch(e){}
   Array.prototype.forEach.call(document.querySelectorAll('main input,main select'),function(e){
