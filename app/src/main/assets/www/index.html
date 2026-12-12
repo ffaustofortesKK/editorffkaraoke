@@ -751,7 +751,7 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-sh]'),function(b){
   $('shTx').textContent='✔ Linha '+(i+1)+' de '+subs.length+' ('+subs[i].x.slice(0,40)+'): '+(d>0?'atrasada ':'adiantada ')+Math.abs(d).toString().replace('.',',')+' s, e as seguintes também.';
   shEd=false;try{desenha(v.currentTime||0)}catch(e){}}});
 $('bMv').onclick=function(){
-  if(!SEP.i&&!avDur){if(PRE.ready[$('iMod').value]){aplicaPre();return}if(PRE.busy&&!PRE.fail&&ORIGF){PRE.want=true;$('sC').textContent='A preparar a versão «'+PNOME[$('iMod').value]+'»… entra sozinha quando estiver pronta.';$('sC').className='st';return}if(SEP.busy){$('sC').textContent='A separar a voz… espere um pouco.';return}if(!url)return;MUV=false;pintaMute();autoStart();return}
+  if(!SEP.i&&!avDur){if(PRE.ready[$('iMod').value]){aplicaPre();return}if(PRE.busy&&!PRE.fail&&ORIGF){PRE.want=true;$('bMv').textContent='⏳ A preparar a versão sem voz…';$('sC').textContent='A preparar a versão «'+PNOME[$('iMod').value]+'»… entra sozinha quando estiver pronta.';$('sC').className='st';return}if(SEP.busy){$('sC').textContent='A separar a voz… espere um pouco.';return}if(!url)return;MUV=false;pintaMute();autoStart();return}
   MUV=!MUV;pintaMute();iniAudio().then(function(){if(ctx.state==='suspended')ctx.resume();aplica();sincVoz()})};
 $('bMi').onclick=function(){MUI=!MUI;pintaMute();iniAudio().then(function(){aplica()})};
 var IDL=0;function frame(){sincVoz();if(v.paused&&!gravando&&!OUT.on&&!(window.FORCA)){if(++IDL%5!==1)return}else IDL=0;edMarca(ref().currentTime||0);if(OUT.on)desenhaFim((performance.now()-OUT.t0)/1000);else desenha(v.currentTime||0);if(dur&&!gravando){$('sk').value=(v.currentTime/dur*1000)||0}$('tm').textContent=fmt(v.currentTime)+' / '+fmt(dur)}
@@ -946,7 +946,12 @@ $('bProg').onclick=function(){if(SEP.i)usaInstr(1)};
 /* ---- PREPARAR AS 4 VERSOES SEM VOZ, em segundo plano, logo que a música é escolhida ---- */
 var PRE={n:0,busy:false,ready:{},vozBlob:null,env:null,want:false,fail:''},PMODES=['t','c','b','o'],
   PNOME={t:'Sem voz principal e sem coros (total)',c:'Voz principal fora, coros mantidos',b:'Equilíbrio',o:'Original do programa'},POPT={};
-function preSay(t,ok){var e=$('sPre');if(!e)return;e.textContent=t;e.className='st'+(ok===true?' ok':ok===false?' er':'')}
+function preChip(t){var c=$('ovP');if(!c){c=document.createElement('div');c.id='ovP';c.style.cssText='position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#FFD400;border-radius:8px;padding:3px 10px;font-size:13px;pointer-events:none;white-space:nowrap;display:none';cv.parentNode.appendChild(c)}
+  c.textContent=t;c.style.display=(t&&!gravando&&!OUT.on)?'':'none'}
+function preSay(t,ok){var e=$('sPre');if(e){e.textContent=t;e.className='st'+(ok===true?' ok':ok===false?' er':'')}
+  preChip(PRE.busy&&!PRE.fail?'⏳ '+t.replace(/^A preparar as 4 versões.*$/,'A preparar as versões sem voz…'):(ok===false?'⚠ '+t:''));
+  if(PRE.want&&PRE.busy&&!PRE.fail){var b=$('bMv');b.textContent='⏳ '+t.replace(/^A preparar /,'').slice(0,40)}
+  if(ok===false&&PRE.want){PRE.want=false;pintaMute()}}
 function preMarca(){var sel=$('iMod');Array.prototype.forEach.call(sel.options,function(o){if(POPT[o.value]===undefined)POPT[o.value]=o.textContent;o.textContent=(PRE.ready[o.value]?'✔ ':'⏳ ')+POPT[o.value]})}
 function preLimpa(){PRE.n++;PRE.busy=false;PRE.ready={};PRE.vozBlob=null;PRE.want=false;PRE.fail='';preSay('');preMarca()}
 function aplicaPre(){
@@ -1258,7 +1263,7 @@ window.addEventListener('beforeunload',function(e){if(gravando){e.preventDefault
 try{if(navigator.wakeLock)document.addEventListener('visibilitychange',function(){})}catch(e){}
 })();
 
-var VER='2026-12-12.12',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
+var VER='2026-12-12.13',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
 document.getElementById('bAtu').title='Versao '+VER;
 document.getElementById('bAtu').onclick=function(){
   var web=/^https?:/.test(location.protocol)&&location.hostname!=='appassets.androidplatform.net';
