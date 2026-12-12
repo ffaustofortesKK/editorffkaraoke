@@ -17,6 +17,7 @@ canvas{width:100%;background:#000;border-radius:10px;border:1px solid #3a2430;di
 #big{background:var(--ouro);font-size:18px;padding:15px}
 .lr{display:flex;gap:4px;margin:3px 0;align-items:center}.lr.cur{background:#3a1a2a;border-radius:6px}.lr input{padding:7px;font-size:14px;background:#000;color:#fff;border:1px solid #3a2430;border-radius:6px}.lr .t{width:76px;text-align:center;color:var(--ouro)}.lr .x{flex:1;min-width:0}.lr button{width:auto;margin:0;padding:6px 9px;font-size:13px}#ed{max-height:360px;overflow:auto;padding:4px 0}
 #ovC{position:absolute;left:0;right:0;bottom:6px;padding:4px 8px;display:flex;flex-direction:column;gap:4px;opacity:.6;transition:opacity .2s}#ovC:hover,#ovC:focus-within{opacity:1}#ovC>div{display:flex;flex-wrap:wrap;gap:4px;margin:0 !important;justify-content:center}#ovC .s{width:auto !important;flex:0 0 auto !important;padding:5px 9px !important;font-size:12px !important;margin:0 !important}#ovT{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:3px 9px;font-size:13px;pointer-events:none}#ovT .st{margin:0;color:#fff}
+@media(min-width:1150px){#pvRow{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}}#cEd #ed{max-height:62vh;overflow:auto}#cEd .lr{flex-wrap:wrap;padding:3px;border-bottom:1px solid #2a1a22}#cEd .lr .x{flex:1 0 100%;order:2}#cEd .lr button{padding:5px 8px;font-size:12px}#cEd{margin-top:0}
 </style><script>(function(){if(!window.AndroidFF)return;
 function envia(a){var n=a.download||'ficheiro';fetch(a.href).then(function(r){return r.blob()}).then(async function(b){if(!AndroidFF.abre(n,b.type||'application/octet-stream'))throw 0;var T=786432,i,k,s,u;for(i=0;i<b.size;i+=T){u=new Uint8Array(await b.slice(i,i+T).arrayBuffer());s='';for(k=0;k<u.length;k+=8192)s+=String.fromCharCode.apply(null,u.subarray(k,k+8192));AndroidFF.parte(btoa(s))}AndroidFF.fecha(true)}).catch(function(){AndroidFF.fecha(false)})}
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[download]');if(a&&/^blob:/.test(a.href)){e.preventDefault();envia(a)}},true);
@@ -96,10 +97,10 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 <textarea id="oTx" rows="6" placeholder="Escreva ou cole aqui a letra, um verso por linha…" style="width:100%;box-sizing:border-box;background:#0d0d0d;color:#fff;border:1px solid #333;border-radius:8px;padding:8px;font:inherit"></textarea>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="s" id="oIni" style="width:auto">▶ Começar a marcar</button><button class="s" id="oMk" style="width:auto;background:#ff4f93;color:#000;font-weight:700" disabled>👆 MARCAR (tecla M)</button><button class="s" id="oUn" style="width:auto" disabled>↩ Desfazer</button><button class="s" id="oFim" style="width:auto" disabled>✔ Terminar</button></div>
 <div class="st" id="oSt" style="margin-top:6px">Primeiro escolha a música (passo 1).</div></div>
-<div class="card" style="display:none"><h3>✏️ Editar a letra e os tempos</h3>
-<div class="st">Corrija o texto e o tempo (minutos:segundos). <b>▶</b> toca a partir da linha; <b>⏱</b> põe nesta linha o tempo em que a música está agora; <b>＋</b> insere uma linha por baixo.</div>
+<div class="card" id="cEd" style="display:none"><h3>✏️ Letra e tempos</h3>
+<div class="st">A linha que está a tocar fica destacada. Corrija o texto ou o tempo. <b>▶</b> toca daí; <b>⏱</b> põe o tempo da música agora; <b>⇤ ⇥</b> adianta/atrasa 0,5 s esta linha <u>e as seguintes</u> (dar espaço); <b>＋</b> insere linha por baixo.</div>
 <div id="ed"></div>
-<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="s" id="edAdd" style="width:auto">＋ Adicionar linha</button><select id="edFmt" style="width:auto;margin:0"><option value="lrc">.lrc (karaoke)</option><option value="srt">.srt (legenda)</option><option value="vtt">.vtt (web)</option><option value="ass">.ass (avançado)</option><option value="sbv">.sbv (YouTube)</option><option value="txt">.txt (só texto)</option></select><button class="s" id="edLrc" style="width:auto">⬇ Guardar a letra neste formato</button><button class="s" id="edDel" style="width:auto">🗑 Apagar toda a letra</button></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="s" id="edAdd" style="width:auto">＋ Adicionar linha</button><select id="edFmt" style="display:none"><option value="lrc">.lrc (karaoke)</option><option value="srt">.srt (legenda)</option><option value="vtt">.vtt (web)</option><option value="ass">.ass (avançado)</option><option value="sbv">.sbv (YouTube)</option><option value="txt">.txt (só texto)</option></select><button class="s" id="edLrc" style="display:none">⬇ Guardar a letra neste formato</button><button class="s" id="edDel" style="display:none">🗑 Apagar toda a letra</button></div></div>
 <div class="card"><h3><i>4</i> Estilo da letra</h3>
 <label>Estilo de apresentação da letra</label>
 <select id="zE"><option value="cl">Clássico: linha atual a encher + a próxima</option><option value="k3" selected>Três linhas fixas (como na TV de karaoke)</option><option value="k2">Duas linhas fixas</option><option value="r3">Três linhas: anterior, atual e próxima</option><option value="rol">Rolagem suave (várias linhas a subir)</option><option value="um">Uma linha grande</option><option value="sf">Sem encher (só destaca a linha atual)</option></select>
@@ -166,7 +167,7 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 <div class="card"><h3>Pré-visualização</h3><canvas id="cv" width="1280" height="720" style="touch-action:none"></canvas>
 <div class="st">🖱 Mexa com o rato na pré-visualização: <b>arraste</b> a letra para a mover; arraste o <b>quadrado amarelo</b> do canto para aumentar e esticar a letra; use a <b>roda do rato</b> para o tamanho. O logotipo e o fundo são fixos.</div>
 <div style="display:flex;gap:8px"><button class="s" id="bP" disabled>▶ Ouvir / ver</button><button class="s" id="bS" disabled>⏹ Parar</button></div>
-<div style="display:flex;gap:8px;margin-top:6px;align-items:center"><b style="font-size:13px">Letra:</b><button class="s" id="bZm" style="width:auto;padding:8px 16px">A −</button><b id="zSv2" style="min-width:48px;text-align:center">100%</b><button class="s" id="bZp" style="width:auto;padding:8px 16px">A +</button><span style="width:10px"></span><button class="s" id="bYs" style="width:auto;padding:8px 16px" title="Subir a letra">▲</button><button class="s" id="bYd" style="width:auto;padding:8px 16px" title="Descer a letra">▼</button><span style="width:10px"></span><b style="font-size:13px">Espaço entre linhas:</b><button class="s" id="bSm" style="width:auto;padding:8px 14px">−</button><b id="spV" style="min-width:48px;text-align:center">100%</b><button class="s" id="bSp" style="width:auto;padding:8px 14px">+</button></div>
+<div style="display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap"><b style="font-size:13px">Letra:</b><button class="s" id="bZm" style="width:auto;padding:8px 16px">A −</button><b id="zSv2" style="min-width:48px;text-align:center">100%</b><button class="s" id="bZp" style="width:auto;padding:8px 16px">A +</button><span style="width:10px"></span><button class="s" id="bYs" style="width:auto;padding:8px 16px" title="Subir a letra">▲</button><button class="s" id="bYd" style="width:auto;padding:8px 16px" title="Descer a letra">▼</button><span style="width:10px"></span><b style="font-size:13px">Espaço entre linhas:</b><button class="s" id="bSm" style="width:auto;padding:8px 14px">−</button><b id="spV" style="min-width:48px;text-align:center">100%</b><button class="s" id="bSp" style="width:auto;padding:8px 14px">+</button></div>
 <div style="margin-top:6px"><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="s" id="bZm2" style="width:auto;padding:8px 12px">🖱 Marcar com o rato onde fica a legenda</button><button class="s" id="bZl" style="width:auto;padding:8px 12px">↩ Voltar ao automático</button></div><div class="st" id="zmTx">Carregue no botão e arraste com o rato na pré-visualização: a zona pinta-se de amarelo e a legenda fica aí dentro.</div></div>
 <div style="margin-top:8px"><b style="font-size:13px">Acertar a letra (botões −/+ por cima da imagem) a partir da linha que está agora no ecrã:</b>
 <div style="display:flex;gap:6px;margin-top:4px"><button class="s" data-sh="-0.5" style="width:auto;flex:1">⏪ −0,5 s</button><button class="s" data-sh="-0.1" style="width:auto;flex:1">◀ −0,1 s</button><button class="s" data-sh="0.1" style="width:auto;flex:1">+0,1 s ▶</button><button class="s" data-sh="0.5" style="width:auto;flex:1">+0,5 s ⏩</button></div>
@@ -695,6 +696,8 @@ $('bZl').onclick=function(){ZS.zone=null;ZM=false;ZD=null;$('bZm2').textContent=
   o.appendChild($('bMv').parentNode);
   w.appendChild(o);
   setInterval(function(){var h=(gravando||OUT.on)?'none':'';if(o.style.display!==h)o.style.display=h;if(t.style.display!==h)t.style.display=h},150)})();
+
+(function(){var c=$('cEd'),p=cv.closest('.card');if(!c||!p)return;var r=document.createElement('div');r.id='pvRow';p.parentNode.insertBefore(r,p);r.appendChild(p);r.appendChild(c);c.style.display=''})();
 var shIdx=-1,shEd=false;
 function shFmt(t){var m=Math.floor(t/60),q=t-m*60;return m+':'+(q<10?'0':'')+q.toFixed(1)}
 function shPar(x){x=String(x).trim().replace(',','.');var m=/^(\d+):(\d+(?:\.\d+)?)$/.exec(x);if(m)return (+m[1])*60+(+m[2]);return /^\d+(\.\d+)?$/.test(x)?+x:NaN}
@@ -737,7 +740,7 @@ function recalcE(k){var q=subs[k];if(!q)return;q.est=1;var n=subs[k+1];q.e=n?Mat
 function recalcTudo(){for(var k=0;k<subs.length;k++)recalcE(k)}
 var av=$('av'),avDur=0,avUrl='';function ref(){return dur?v:av}function EM(){return avDur?av:v}
 var edIdx=-1;
-function buildEd(){var h='';subs.forEach(function(q,k){h+='<div class="lr" data-k="'+k+'"><input class="t" value="'+fmtT(q.t)+'" title="Tempo (min:seg)"><input class="x" value="'+esc(q.x)+'"><button data-a="go" title="Tocar a partir daqui">▶</button><button data-a="now" title="Pôr aqui o tempo atual da música">⏱</button><button data-a="add" title="Inserir linha por baixo">＋</button><button data-a="del" title="Apagar esta linha">✕</button></div>'});
+function buildEd(){var h='';subs.forEach(function(q,k){h+='<div class="lr" data-k="'+k+'"><input class="t" value="'+fmtT(q.t)+'" title="Tempo (min:seg)"><input class="x" value="'+esc(q.x)+'"><button data-a="go" title="Tocar a partir daqui">▶</button><button data-a="sm" title="Adiantar 0,5 s esta linha e as seguintes">⇤</button><button data-a="sp" title="Dar espaço: atrasar 0,5 s esta linha e as seguintes">⇥</button><button data-a="now" title="Pôr aqui o tempo atual da música">⏱</button><button data-a="add" title="Inserir linha por baixo">＋</button><button data-a="del" title="Apagar esta linha">✕</button></div>'});
   $('ed').innerHTML=h||'<div class="st">Ainda não há letra. Procure na internet, escolha um ficheiro, ou deixe o programa tirá-la da música.</div>';edIdx=-1}
 function tdeTexto(t){var v2=hms(String(t).replace(',','.'));return v2}
 $('ed').addEventListener('input',function(e){var r=e.target.closest('.lr');if(!r)return;var k=+r.getAttribute('data-k'),q=subs[k];if(!q)return;
@@ -748,6 +751,7 @@ $('ed').addEventListener('click',function(e){var b=e.target.closest('button');if
   if(a==='go'){iniAudio().then(function(){if(ctx.state==='suspended')ctx.resume();aplica();var M=ref();M.currentTime=Math.max(0,q.t-1.5);var p=M.play();if(p&&p.catch)p.catch(function(){})})}
   else if(a==='now'){q.t=ref().currentTime||0;recalcE(k);if(k>0)recalcE(k-1);subs.sort(function(a,b){return a.t-b.t});recalcTudo();buildEd()}
   else if(a==='add'){subs.splice(k+1,0,{t:q.t+2,e:q.t+4,x:''});recalcTudo();buildEd()}
+  else if(a==='sp'||a==='sm'){var dd=a==='sp'?.5:-.5,jj;for(jj=k;jj<subs.length;jj++){subs[jj].t=Math.max(0,subs[jj].t+dd);if(typeof subs[jj].e==='number')subs[jj].e=Math.max(subs[jj].t+.3,subs[jj].e+dd)}buildEd();edIdx=-2}
   else if(a==='del'){subs.splice(k,1);recalcTudo();buildEd()}});
 $('edAdd').onclick=function(){var t=ref().currentTime||0;subs.push({t:t,e:t+3,x:''});subs.sort(function(a,b){return a.t-b.t});recalcTudo();buildEd();$('sL').textContent='Linha nova no tempo atual da música ('+subs.length+' linhas).';$('sL').className='st ok'};
 
@@ -1177,7 +1181,7 @@ window.addEventListener('beforeunload',function(e){if(gravando){e.preventDefault
 try{if(navigator.wakeLock)document.addEventListener('visibilitychange',function(){})}catch(e){}
 })();
 
-var VER='2026-12-12.6',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
+var VER='2026-12-12.7',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
 document.getElementById('bAtu').title='Versao '+VER;
 document.getElementById('bAtu').onclick=function(){
   var web=/^https?:/.test(location.protocol)&&location.hostname!=='appassets.androidplatform.net';
