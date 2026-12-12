@@ -16,7 +16,7 @@ canvas{width:100%;background:#000;border-radius:10px;border:1px solid #3a2430;di
 #pg{height:10px;background:#222;border-radius:6px;overflow:hidden;margin-top:8px}#pg i{display:block;height:100%;width:0;background:var(--rosa)}
 #big{background:var(--ouro);font-size:18px;padding:15px}
 .lr{display:flex;gap:4px;margin:3px 0;align-items:center}.lr.cur{background:#3a1a2a;border-radius:6px}.lr input{padding:7px;font-size:14px;background:#000;color:#fff;border:1px solid #3a2430;border-radius:6px}.lr .t{width:76px;text-align:center;color:var(--ouro)}.lr .x{flex:1;min-width:0}.lr button{width:auto;margin:0;padding:6px 9px;font-size:13px}#ed{max-height:360px;overflow:auto;padding:4px 0}
-#ovC{position:absolute;left:0;right:0;bottom:6px;padding:4px 8px;display:flex;flex-direction:column;gap:4px;opacity:.6;transition:opacity .2s}#ovC:hover,#ovC:focus-within{opacity:1}#ovC>div{display:flex;flex-wrap:wrap;gap:4px;margin:0 !important;justify-content:center}#ovC .s{width:auto !important;flex:0 0 auto !important;padding:5px 9px !important;font-size:12px !important;margin:0 !important}#ovT{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:3px 9px;font-size:13px;pointer-events:none}#ovT .st{margin:0;color:#fff}
+#ovC{position:absolute;left:0;right:0;bottom:6px;padding:4px 4px;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;opacity:.6;transition:opacity .2s}#ovC:hover,#ovC:focus-within{opacity:1}#ovC>div{display:contents}#bMi{display:none !important}#ovC .s{width:auto !important;flex:0 0 auto !important;padding:4px 6px !important;font-size:11px !important;margin:0 !important;white-space:nowrap}#ovT{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:3px 9px;font-size:13px;pointer-events:none}#ovT .st{margin:0;color:#fff}
 @media(min-width:1150px){#pvRow{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}}#cEd #ed{max-height:62vh;overflow:auto}#cEd .lr{flex-wrap:wrap;padding:3px;border-bottom:1px solid #2a1a22}#cEd .lr .x{flex:1 0 100%;order:2}#cEd .lr button{padding:5px 8px;font-size:12px}#cEd{margin-top:0}#blAcerto{display:none}
 </style></head><body>
 <div id="bOff" style="display:none;background:#FFD400;color:#000;font-weight:700;text-align:center;padding:6px;font-size:13px">📴 Sem internet — a trabalhar offline. A letra da internet e «Tirar a letra da voz» precisam de ligação; use «Escrever a letra e marcar os tempos».</div>
@@ -1179,7 +1179,7 @@ window.addEventListener('beforeunload',function(e){if(gravando){e.preventDefault
 try{if(navigator.wakeLock)document.addEventListener('visibilitychange',function(){})}catch(e){}
 })();
 
-var VER='2026-12-12.8',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
+var VER='2026-12-12.9',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
 document.getElementById('bAtu').title='Versao '+VER;
 document.getElementById('bAtu').onclick=function(){
   var web=/^https?:/.test(location.protocol)&&location.hostname!=='appassets.androidplatform.net';
