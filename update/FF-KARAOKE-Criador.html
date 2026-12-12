@@ -96,11 +96,12 @@ canvas{width:100%;background:#000;border-radius:10px;border:1px solid #3a2430;di
 <div class="st" id="oSt" style="margin-top:6px">Primeiro escolha a música (passo 1).</div></div>
 <div class="card" id="cEd" style="display:none"><h3>✏️ Letra e tempos</h3>
 <div class="st">A linha que está a tocar fica destacada. Corrija o texto ou o tempo. <b>▶</b> toca daí; <b>⏱</b> põe o tempo da música agora; <b>⇤ ⇥</b> adianta/atrasa 0,5 s esta linha <u>e as seguintes</u> (dar espaço); <b>＋</b> insere linha por baixo.</div>
+<label style="font-size:13px"><input type="checkbox" id="edSeg" checked> Ao mudar o tempo de uma linha, mover também as linhas de baixo</label>
 <div id="ed"></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="s" id="edAdd" style="width:auto">＋ Adicionar linha</button><select id="edFmt" style="display:none"><option value="lrc">.lrc (karaoke)</option><option value="srt">.srt (legenda)</option><option value="vtt">.vtt (web)</option><option value="ass">.ass (avançado)</option><option value="sbv">.sbv (YouTube)</option><option value="txt">.txt (só texto)</option></select><button class="s" id="edLrc" style="display:none">⬇ Guardar a letra neste formato</button><button class="s" id="edDel" style="display:none">🗑 Apagar toda a letra</button></div></div>
 <div class="card"><h3><i>4</i> Estilo da letra</h3>
 <label>Estilo de apresentação da letra</label>
-<select id="zE"><option value="cl">Clássico: linha atual a encher + a próxima</option><option value="k3" selected>Três linhas fixas (como na TV de karaoke)</option><option value="k2">Duas linhas fixas</option><option value="r3">Três linhas: anterior, atual e próxima</option><option value="rol">Rolagem suave (várias linhas a subir)</option><option value="um">Uma linha grande</option><option value="sf">Sem encher (só destaca a linha atual)</option></select>
+<select id="zE"><option value="cl">Clássico: linha atual a encher + a próxima</option><option value="k3" selected>Três linhas fixas (como na TV de karaoke)</option><option value="k2">Duas linhas fixas</option><option value="r3">Três linhas: anterior, atual e próxima</option><option value="rol">Rolagem suave (várias linhas a subir)</option><option value="sub3">Subida lenta e contínua, 3 legendas</option><option value="sub5">Subida lenta e contínua, 5 legendas</option><option value="duo">Duas linhas em zigue-zague (esquerda / direita)</option><option value="zoom">Uma linha a entrar com zoom</option><option value="baixo">Legenda em baixo (como no cinema)</option><option value="um">Uma linha grande</option><option value="sf">Sem encher (só destaca a linha atual)</option></select>
 <label>Tipo de letra</label>
 <select id="zF"><option value="Segoe UI">Segoe UI (normal)</option><option value="Arial Black">Arial Black (grossa)</option><option value="Impact">Impact (estreita)</option><option value="Georgia">Georgia (clássica)</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Comic Sans MS">Comic Sans (divertida)</option><option value="Courier New">Courier (máquina)</option></select>
 <div style="display:none"><label>Tamanho da letra: <b id="zSv">100</b>%</label><input type="range" id="zS" min="30" max="300" value="100">
@@ -551,15 +552,37 @@ function desenhaLetra(t0){
       x.globalAlpha=al*(.3+.7*sc);x.fillStyle='#ff4f93';x.beginPath();x.arc(cx,y,r,0,7);x.fill();
       x.shadowBlur=0;x.lineWidth=3;x.strokeStyle='#ffffff';x.beginPath();x.arc(cx,y,r,0,7);x.stroke();x.shadowBlur=20}
     x.restore();x.globalAlpha=1}
-  function espera(k){var up=subs[k];if(!up)return;var fl=up.t-t;if(fl<8&&st!=='k2'&&st!=='k3'&&st!=='rol')linhas(up.x,54,'#cccccc',Y+H*.22*ZS.sp,null,null,1);cont(fl,H*.2,k)}
+  function espera(k){var up=subs[k];if(!up)return;var fl=up.t-t;if(fl<8&&st!=='k2'&&st!=='k3'&&st!=='rol'&&st!=='sub3'&&st!=='sub5'&&st!=='duo'&&st!=='zoom'&&st!=='baixo')linhas(up.x,54,'#cccccc',Y+H*.22*ZS.sp,null,null,1);cont(fl,H*.2,k)}
   if(!act&&ZS.hide){var nx0=nx||null,fim0=cur?ee(cur):0;if(((nx0?nx0.t:1e9)-fim0)>4&&(nx0?nx0.t-t:1e9)>5){if(nx0)cont(nx0.t-t,H*.2,i+1);return}}
-  if(ZS.band){x.fillStyle='rgba(0,0,0,.35)';if(st==='rol')x.fillRect(0,H*(.14+ZS.dy),W,H*.72);else if(ZS.zone){var Z=ZS.zone;x.beginPath();if(x.roundRect)x.roundRect(Z.x,Z.y,Z.w,Z.h,24);else x.rect(Z.x,Z.y,Z.w,Z.h);x.fill()}else{var up_,dn_;if(st==='k3'){up_=dn_=H*(.12*ZS.sp+.08)}else if(st==='k2'){up_=dn_=H*(.095*ZS.sp+.08)}else if(st==='um'){up_=dn_=H*.12}else if(st==='r3'){up_=H*(.2*ZS.sp+.07);dn_=H*(.2*ZS.sp+.07)}else{up_=H*.12;dn_=H*(.27*ZS.sp+.07)}var bt=Y-up_,bb=Y+dn_,bx=W*.1+ZS.ox*W,bw=W*.8;x.beginPath();if(x.roundRect)x.roundRect(bx,bt,bw,bb-bt,24);else x.rect(bx,bt,bw,bb-bt);x.fill()}}
+  if(ZS.band){x.fillStyle='rgba(0,0,0,.35)';if(st==='rol')x.fillRect(0,H*(.14+ZS.dy),W,H*.72);else if(ZS.zone){var Z=ZS.zone;x.beginPath();if(x.roundRect)x.roundRect(Z.x,Z.y,Z.w,Z.h,24);else x.rect(Z.x,Z.y,Z.w,Z.h);x.fill()}else{var up_,dn_;if(st==='sub3'){up_=dn_=H*(.15*ZS.sp+.09)}else if(st==='sub5'){up_=dn_=H*(.3*ZS.sp+.09)}else if(st==='duo'){up_=dn_=H*(.1*ZS.sp+.09)}else if(st==='zoom'){up_=H*(.2*ZS.sp+.07);dn_=H*.12}else if(st==='baixo'){up_=dn_=H*.1}else if(st==='k3'){up_=dn_=H*(.12*ZS.sp+.08)}else if(st==='k2'){up_=dn_=H*(.095*ZS.sp+.08)}else if(st==='um'){up_=dn_=H*.12}else if(st==='r3'){up_=H*(.2*ZS.sp+.07);dn_=H*(.2*ZS.sp+.07)}else{up_=H*.12;dn_=H*(.27*ZS.sp+.07)}var Yc=st==='baixo'?H*.82+ZS.dy*H:Y,bt=Yc-up_,bb=Yc+dn_,bx=W*.1+ZS.ox*W,bw=W*.8;x.beginPath();if(x.roundRect)x.roundRect(bx,bt,bw,bb-bt,24);else x.rect(bx,bt,bw,bb-bt);x.fill()}}
   if(st==='rol'){
     var pos=i<0?-1:i;if(i>=0&&nx){var q=cl01((t-(nx.t-.5))/.5);pos=i+q*q*(3-2*q)}
     for(var k=Math.max(0,Math.floor(pos)-3);k<=Math.min(subs.length-1,Math.ceil(pos)+4);k++){var d=k-pos,ad=Math.abs(d);
       if(ad>3.4)continue;x.globalAlpha=Math.max(.12,1-ad*.3);
       var big=ad<.5;linhas(subs[k].x,big?64:40,big?c2:c1,Y+d*H*.115*ZS.sp,null,null,1);x.globalAlpha=1}
     espera(i<0?0:-1);return}
+  if(st==='sub3'||st==='sub5'){
+    var sp5=st==='sub5',lim=sp5?2.6:1.6,pos2=i<0?-1:i;
+    if(i>=0&&nx){var span=Math.min(Math.max(nx.t-cur.t,1),8);pos2=i+cl01((t-cur.t)/span)}else if(i>=0)pos2=i+cl01((t-cur.t)/8);
+    for(var k=Math.max(0,Math.floor(pos2)-3);k<=Math.min(subs.length-1,Math.ceil(pos2)+3);k++){var d=k-pos2,ad=Math.abs(d),qq=subs[k];if(ad>lim)continue;
+      var cur2=(k===i),fp2=k<i?1:(cur2?(act?pr(qq):1):0);x.globalAlpha=cl01(1-ad*(sp5?.28:.42));
+      linhas(qq.x,cur2?66:46,c1,Y+d*H*.15*ZS.sp,fp2,c2,1);x.globalAlpha=1}
+    if(!act)espera(i+1);return}
+  if(st==='duo'){
+    var base2=act?i:i+1;if(base2<0)base2=0;var pa2=Math.floor(base2/2)*2;
+    for(var n=0;n<2;n++){var q=subs[pa2+n];if(!q)continue;var k=pa2+n,fp=null;
+      if(act){if(k<i)fp=1;else if(k===i)fp=pr(q);else fp=0}else if(k<=i)fp=1;
+      x.save();x.translate((n?1:-1)*W*.1,0);linhas(q.x,58,c1,Y+(n?1:-1)*H*.1*ZS.sp,fp==null?null:fp,c2,1);x.restore()}
+    if(!act)espera(base2);return}
+  if(st==='zoom'){
+    if(!act){espera(cur?i+1:0);return}
+    var pz=subs[i-1],a1=cl01((t-cur.t)/.35),es=1-Math.pow(1-a1,3);
+    if(pz){x.globalAlpha=.4*(1-es*.4);linhas(pz.x,40,c1,Y-H*.2*ZS.sp,null,null,1);x.globalAlpha=1}
+    x.save();x.translate(W/2,Y);x.scale(.8+.2*es,.8+.2*es);x.translate(-W/2,-Y);x.globalAlpha=.3+.7*es;linhas(cur.x,84,c1,Y,pr(cur),c2,1);x.restore();x.globalAlpha=1;return}
+  if(st==='baixo'){
+    var Yb=H*.82+ZS.dy*H;
+    if(!act){espera(cur?i+1:0);return}
+    linhas(cur.x,60,c1,Yb,pr(cur),c2,1);return}
   if(st==='k2'||st==='k3'){
     var NN=st==='k3'?3:2,base=act?i:i+1;if(base<0)base=0;var pa=Math.floor(base/NN)*NN;
     for(var n=0;n<NN;n++){var q=subs[pa+n];if(!q)continue;var k=pa+n,y=Y+(n-(NN-1)/2)*H*(NN===3?.12:.19)*ZS.sp,fp=null;
@@ -743,11 +766,11 @@ function buildEd(){var h='';subs.forEach(function(q,k){h+='<div class="lr" data-
 function tdeTexto(t){var v2=hms(String(t).replace(',','.'));return v2}
 $('ed').addEventListener('input',function(e){var r=e.target.closest('.lr');if(!r)return;var k=+r.getAttribute('data-k'),q=subs[k];if(!q)return;
   if(e.target.classList.contains('x'))q.x=e.target.value;
-  else{var m=String(e.target.value).trim().match(/^(?:(\d+):)?(\d+(?:[.,]\d+)?)$/);if(m){q.t=(+m[1]||0)*60+ +m[2].replace(',','.');recalcE(k);if(k>0)recalcE(k-1)}}});
-$('ed').addEventListener('change',function(e){if(e.target.classList.contains('t')){subs.sort(function(a,b){return a.t-b.t});recalcTudo();buildEd()}});
+  else{var m=String(e.target.value).trim().match(/^(?:(\d+):)?(\d+(?:[.,]\d+)?)$/);if(m){if(q._o===undefined)q._o=q.t;q.t=(+m[1]||0)*60+ +m[2].replace(',','.');recalcE(k);if(k>0)recalcE(k-1)}}});
+$('ed').addEventListener('change',function(e){if(e.target.classList.contains('t')){var r0=e.target.closest('.lr'),k0=r0?+r0.getAttribute('data-k'):-1,q0=subs[k0];if(q0&&q0._o!==undefined){var d0=q0.t-q0._o;delete q0._o;if(d0&&$('edSeg')&&$('edSeg').checked){for(var j0=k0+1;j0<subs.length;j0++){subs[j0].t=Math.max(0,subs[j0].t+d0);if(typeof subs[j0].e==='number')subs[j0].e=Math.max(subs[j0].t+.3,subs[j0].e+d0)}}}subs.sort(function(a,b){return a.t-b.t});recalcTudo();buildEd()}});
 $('ed').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var r=b.closest('.lr'),k=+r.getAttribute('data-k'),q=subs[k],a=b.getAttribute('data-a');if(!q)return;
   if(a==='go'){iniAudio().then(function(){if(ctx.state==='suspended')ctx.resume();aplica();var M=ref();M.currentTime=Math.max(0,q.t-1.5);var p=M.play();if(p&&p.catch)p.catch(function(){})})}
-  else if(a==='now'){q.t=ref().currentTime||0;recalcE(k);if(k>0)recalcE(k-1);subs.sort(function(a,b){return a.t-b.t});recalcTudo();buildEd()}
+  else if(a==='now'){var dn0=(ref().currentTime||0)-q.t;if($('edSeg')&&$('edSeg').checked&&dn0){for(var jn=k+1;jn<subs.length;jn++){subs[jn].t=Math.max(0,subs[jn].t+dn0);if(typeof subs[jn].e==='number')subs[jn].e=Math.max(subs[jn].t+.3,subs[jn].e+dn0)}}q.t=ref().currentTime||0;recalcE(k);if(k>0)recalcE(k-1);subs.sort(function(a,b){return a.t-b.t});recalcTudo();buildEd()}
   else if(a==='add'){subs.splice(k+1,0,{t:q.t+2,e:q.t+4,x:''});recalcTudo();buildEd()}
   else if(a==='sp'||a==='sm'){var dd=a==='sp'?.5:-.5,jj;for(jj=k;jj<subs.length;jj++){subs[jj].t=Math.max(0,subs[jj].t+dd);if(typeof subs[jj].e==='number')subs[jj].e=Math.max(subs[jj].t+.3,subs[jj].e+dd)}buildEd();edIdx=-2}
   else if(a==='del'){subs.splice(k,1);recalcTudo();buildEd()}});
@@ -1179,7 +1202,7 @@ window.addEventListener('beforeunload',function(e){if(gravando){e.preventDefault
 try{if(navigator.wakeLock)document.addEventListener('visibilitychange',function(){})}catch(e){}
 })();
 
-var VER='2026-12-12.9',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
+var VER='2026-12-12.10',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
 document.getElementById('bAtu').title='Versao '+VER;
 document.getElementById('bAtu').onclick=function(){
   var web=/^https?:/.test(location.protocol)&&location.hostname!=='appassets.androidplatform.net';
