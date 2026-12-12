@@ -110,11 +110,11 @@ canvas{width:100%;background:#000;border-radius:10px;border:1px solid #3a2430;di
 <label><input type="checkbox" id="zU"> TUDO EM MAIÚSCULAS</label>
 <label><input type="checkbox" id="zB" checked> Faixa escura atrás da letra</label>
 <label><input type="checkbox" id="zH" checked> Esconder a letra nas pausas e só a mostrar depois dos pontos ● ● ● a desaparecerem</label>
-<label>Adiantar / atrasar a letra: <b id="zOv">0</b> s</label>
+<div style="display:none"><label>Adiantar / atrasar a letra: <b id="zOv">0</b> s</label>
 <input type="range" id="zO" min="-10" max="10" step="0.05" value="0">
 <div style="display:flex;gap:4px"><button class="s" data-o="-0.5" style="width:auto;flex:1">⏪ −0,5</button><button class="s" data-o="-0.1" style="width:auto;flex:1">◀ −0,1</button><button class="s" data-o="0" style="width:auto;flex:1">Zero</button><button class="s" data-o="0.1" style="width:auto;flex:1">+0,1 ▶</button><button class="s" data-o="0.5" style="width:auto;flex:1">+0,5 ⏩</button></div>
 <div class="st">Letra a aparecer <b>depois</b> da voz? Carregue em «−» para adiantar. A aparecer <b>antes</b>? Carregue em «+» para atrasar. Veja o resultado ouvindo a música na pré-visualização.</div>
-<button class="s" id="zOa">Gravar este acerto nos tempos da letra</button></div>
+<button class="s" id="zOa">Gravar este acerto nos tempos da letra</button></div></div>
 <div id="fixo" style="display:none">
 <div class="card"><h3><i>4</i> Fundo e logotipo</h3>
 <label>Fundo do vídeo</label>
@@ -1174,7 +1174,7 @@ window.addEventListener('beforeunload',function(e){if(gravando){e.preventDefault
 try{if(navigator.wakeLock)document.addEventListener('visibilitychange',function(){})}catch(e){}
 })();
 
-var VER='2026-12-12.5',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
+var VER='2026-12-12.6',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
 document.getElementById('bAtu').title='Versao '+VER;
 document.getElementById('bAtu').onclick=function(){
   var web=/^https?:/.test(location.protocol)&&location.hostname!=='appassets.androidplatform.net';
