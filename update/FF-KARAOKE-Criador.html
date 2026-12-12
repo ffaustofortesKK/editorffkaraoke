@@ -32,7 +32,7 @@ canvas{width:100%;background:#000;border-radius:10px;border:1px solid #3a2430;di
 <button class="s" id="bSep">✂ Separar agora a voz e os instrumentos</button>
 <div class="st" id="sSep">Escolha a música no passo 1. Para tirar a voz, carregue em «🎤 Voz: a ouvir» no editor do vídeo: o programa separa a voz e passa a usar só o instrumental.</div>
 <div style="margin-top:8px;padding:8px;border:1px solid #333;border-radius:8px">
-<label>Tipo de instrumental:</label><select id="iMod"><option value="t" selected>🎯 Sem voz principal (total): remove a voz toda, mantém os instrumentos (recomendado)</option><option value="b">⚖ Equilíbrio: bateria e instrumentos presentes, voz bem apagada (recomendado)</option><option value="o">🥁 Com bateria e todos os instrumentos (o original do programa)</option><option value="a">Voz mais apagada (pode enfraquecer bateria e piano)</option></select>
+<label>Tipo de instrumental:</label><select id="iMod"><option value="c">🎶 Tirar a voz principal e deixar os coros / backing vocals (aproximado)</option><option value="t" selected>🎯 Sem voz principal (total): remove a voz toda, mantém os instrumentos (recomendado)</option><option value="b">⚖ Equilíbrio: bateria e instrumentos presentes, voz bem apagada (recomendado)</option><option value="o">🥁 Com bateria e todos os instrumentos (o original do programa)</option></select>
 <div id="iAv" style="display:none">
 <label>Tirar a voz ↔ proteger os instrumentos: <b id="iRv">40</b>% <span class="st" style="display:inline">(menos = guitarra e piano mais cheios; mais = voz mais apagada)</span></label><input type="range" id="iR" min="0" max="100" value="40">
 <label>Graves do instrumental: <b id="iGv">-4</b> dB</label><input type="range" id="iG" min="-12" max="6" value="-4">
@@ -167,6 +167,7 @@ canvas{width:100%;background:#000;border-radius:10px;border:1px solid #3a2430;di
 <div style="display:flex;gap:8px"><button class="s" id="bP" disabled>▶ Ouvir / ver</button><button class="s" id="bS" disabled>⏹ Parar</button></div>
 <div style="display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap"><b style="font-size:13px">Letra:</b><button class="s" id="bZm" style="width:auto;padding:8px 16px">A −</button><b id="zSv2" style="min-width:48px;text-align:center">100%</b><button class="s" id="bZp" style="width:auto;padding:8px 16px">A +</button><span style="width:10px"></span><button class="s" id="bYs" style="width:auto;padding:8px 16px" title="Subir a letra">▲</button><button class="s" id="bYd" style="width:auto;padding:8px 16px" title="Descer a letra">▼</button><span style="width:10px"></span><b style="font-size:13px">Espaço entre linhas:</b><button class="s" id="bSm" style="width:auto;padding:8px 14px">−</button><b id="spV" style="min-width:48px;text-align:center">100%</b><button class="s" id="bSp" style="width:auto;padding:8px 14px">+</button></div>
 <div style="display:none"><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="s" id="bZm2" style="width:auto;padding:8px 12px">🖱 Marcar com o rato onde fica a legenda</button><button class="s" id="bZl" style="width:auto;padding:8px 12px">↩ Voltar ao automático</button></div><div class="st" id="zmTx">Carregue no botão e arraste com o rato na pré-visualização: a zona pinta-se de amarelo e a legenda fica aí dentro.</div></div>
+<div id="iModBox" style="margin-top:8px"><b style="font-size:13px">Ao tirar a voz (botão «Voz»):</b></div>
 <div id="blAcerto" style="margin-top:8px"><b style="font-size:13px">Acertar a letra (botões −/+ por cima da imagem) a partir da linha que está agora no ecrã:</b>
 <div style="display:flex;gap:6px;margin-top:4px"><button class="s" data-sh="-0.5" style="width:auto;flex:1">⏪ −0,5 s</button><button class="s" data-sh="-0.1" style="width:auto;flex:1">◀ −0,1 s</button><button class="s" data-sh="0.1" style="width:auto;flex:1">+0,1 s ▶</button><button class="s" data-sh="0.5" style="width:auto;flex:1">+0,5 s ⏩</button></div>
 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px"><span style="font-size:13px">Música: <b id="shNow">0:00.0</b></span><span style="font-size:13px">| Tempo da linha:</span><input type="text" id="shT" style="width:90px;text-align:center" placeholder="0:00.0"><button class="s" id="shUsa" style="width:auto;padding:8px 10px">⏱ Usar o tempo da música agora</button><button class="s" id="shSv" style="width:auto;padding:8px 12px;background:#FFD400;color:#000;font-weight:800">💾 Guardar o tempo</button></div>
@@ -719,6 +720,10 @@ $('bZl').onclick=function(){ZS.zone=null;ZM=false;ZD=null;$('bZm2').textContent=
   setInterval(function(){var h=(gravando||OUT.on)?'none':'';if(o.style.display!==h)o.style.display=h;if(t.style.display!==h)t.style.display=h},150)})();
 
 (function(){var c=$('cEd'),p=cv.closest('.card');if(!c||!p)return;var r=document.createElement('div');r.id='pvRow';p.parentNode.insertBefore(r,p);r.appendChild(p);r.appendChild(c);c.style.display=''})();
+
+(function(){var bx=$('iModBox'),sel=$('iMod');if(!bx||!sel)return;sel.style.width='100%';bx.appendChild(sel);
+  var tx=document.createElement('div');tx.className='st';tx.textContent='Se mudar aqui depois de já ter tirado a voz, o programa separa outra vez a partir da música original.';bx.appendChild(tx);
+  sel.addEventListener('change',function(){if(SEP.i&&ORIGF&&!SEP.busy){carregaMusica(ORIGF);setTimeout(function(){MUV=false;pintaMute();autoStart()},400)}})})();
 var shIdx=-1,shEd=false;
 function shFmt(t){var m=Math.floor(t/60),q=t-m*60;return m+':'+(q<10?'0':'')+q.toFixed(1)}
 function shPar(x){x=String(x).trim().replace(',','.');var m=/^(\d+):(\d+(?:\.\d+)?)$/.exec(x);if(m)return (+m[1])*60+(+m[2]);return /^\d+(\.\d+)?$/.test(x)?+x:NaN}
@@ -854,7 +859,7 @@ function sepUm(buf,inv,P){
 function sepPasso(buf,inv){
   var lo=+$('vB').value;
   if(inv)return sepUm(buf,1,{lo:lo,hi:5000,cl:$('vC').checked?.68:.3,cw:$('vC').checked?.27:.4,pr:$('vP').value/100});
-  if($('iMod').value==='o')return sepUm(buf,0,{lo:lo,hi:5000,cl:.3,cw:.4,pr:.7});if($('iMod').value==='t')return sepUm(buf,0,{lo:lo,hi:10000,cl:.0,cw:.62,pr:.97});if($('iMod').value==='b')return sepUm(buf,0,{lo:lo,hi:6500,cl:.18,cw:.45,pr:.8});var q=+$('iR').value/100;return sepUm(buf,0,{lo:lo,hi:8000,cl:.3-.25*q,cw:.5,pr:.95-.1*q})}
+  if($('iMod').value==='o')return sepUm(buf,0,{lo:lo,hi:5000,cl:.3,cw:.4,pr:.7});if($('iMod').value==='c')return sepUm(buf,0,{lo:lo,hi:6500,cl:.1,cw:.22,pr:.9});if($('iMod').value==='t')return sepUm(buf,0,{lo:lo,hi:10000,cl:.0,cw:.62,pr:.97});if($('iMod').value==='b')return sepUm(buf,0,{lo:lo,hi:6500,cl:.18,cw:.45,pr:.8});var q=+$('iR').value/100;return sepUm(buf,0,{lo:lo,hi:8000,cl:.3-.25*q,cw:.5,pr:.95-.1*q})}
 $('bSep').onclick=function(){separa()};
 /* Refina o instrumental: tira os restos da voz (eco/reverberação) usando a própria voz separada como modelo. */
 function refinaInstr(ins,vm,sr,P,onP,done){
@@ -904,7 +909,7 @@ function separa(){
     var sr=a.sampleRate;st.textContent='A separar o instrumental… (pode demorar)';
     return sepPasso(a,0).then(function(ins){st.textContent='A separar a voz… (pode demorar)';return sepPasso(a,1).then(function(vo){
       var m=new Float32Array(vo[0].length),pk=1e-9,pi=1e-9,k;for(k=0;k<m.length;k++){m[k]=(vo[0][k]+vo[1][k])/2;if(Math.abs(m[k])>pk)pk=Math.abs(m[k])}SEP.env=envVoz(m,sr);
-      return new Promise(function(res){if($('iMod').value==='o'){res(ins);return}st.textContent='A limpar os restos da voz…';refinaInstr(ins,m,sr,{kap:$('iMod').value==='t'?.55:$('iMod').value==='b'?.12:.04+.32*(+$('iR').value/100)},function(p){st.textContent='A limpar os restos da voz… '+Math.round(p*100)+'%'},res)}).then(function(ins){
+      return new Promise(function(res){if($('iMod').value==='o'){res(ins);return}st.textContent='A limpar os restos da voz…';refinaInstr(ins,m,sr,{kap:$('iMod').value==='c'?.05:$('iMod').value==='t'?.55:$('iMod').value==='b'?.12:.04+.32*(+$('iR').value/100)},function(p){st.textContent='A limpar os restos da voz… '+Math.round(p*100)+'%'},res)}).then(function(ins){
       if($('iMod').value==='a'||$('iMod').value==='t')eqIns(ins,sr);
       /* volume: o instrumental sai mais baixo que a música; iguala-o ao volume original, com limitador suave */
       var so=0,si=0,n2=ins[0].length,l0=a.getChannelData(0),r0=a.getChannelData(1);for(k=0;k<n2;k+=3){so+=l0[k]*l0[k]+r0[k]*r0[k];si+=ins[0][k]*ins[0][k]+ins[1][k]*ins[1][k]}
@@ -1202,7 +1207,7 @@ window.addEventListener('beforeunload',function(e){if(gravando){e.preventDefault
 try{if(navigator.wakeLock)document.addEventListener('visibilitychange',function(){})}catch(e){}
 })();
 
-var VER='2026-12-12.10',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
+var VER='2026-12-12.11',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
 document.getElementById('bAtu').title='Versao '+VER;
 document.getElementById('bAtu').onclick=function(){
   var web=/^https?:/.test(location.protocol)&&location.hostname!=='appassets.androidplatform.net';
