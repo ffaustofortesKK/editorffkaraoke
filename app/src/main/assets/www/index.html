@@ -28,12 +28,12 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 <button class="s" id="bF">📂 Escolher a música (áudio ou vídeo)</button><input type="file" id="fM" accept="audio/*,video/*" hidden>
 <input type="text" id="tT" placeholder="Título da música (aparece no início)"><input type="text" id="tA" placeholder="Cantor / artista">
 <div class="st" id="sM">Nenhuma música escolhida.</div></div>
-<div class="card"><h3><i>2</i> Voz e instrumental (automático)</h3>
+<div class="card" style="display:none"><h3><i>2</i> Voz e instrumental (automático)</h3>
 <div class="st">Ao escolher a música, o programa <b>separa sozinho</b> a voz do instrumental, tira a letra a partir da voz e põe a letra no vídeo, com o instrumental como música.</div>
 <button class="s" id="bSep">✂ Separar agora a voz e os instrumentos</button>
 <div class="st" id="sSep">Escolha a música no passo 1. Para tirar a voz, carregue em «🎤 Voz: a ouvir» no editor do vídeo: o programa separa a voz e passa a usar só o instrumental.</div>
 <div style="margin-top:8px;padding:8px;border:1px solid #333;border-radius:8px">
-<label>Tipo de instrumental:</label><select id="iMod"><option value="b" selected>⚖ Equilíbrio: bateria e instrumentos presentes, voz bem apagada (recomendado)</option><option value="o">🥁 Com bateria e todos os instrumentos (o original do programa)</option><option value="a">Voz mais apagada (pode enfraquecer bateria e piano)</option></select>
+<label>Tipo de instrumental:</label><select id="iMod"><option value="t" selected>🎯 Sem voz principal (total): remove a voz toda, mantém os instrumentos (recomendado)</option><option value="b">⚖ Equilíbrio: bateria e instrumentos presentes, voz bem apagada (recomendado)</option><option value="o">🥁 Com bateria e todos os instrumentos (o original do programa)</option><option value="a">Voz mais apagada (pode enfraquecer bateria e piano)</option></select>
 <div id="iAv" style="display:none">
 <label>Tirar a voz ↔ proteger os instrumentos: <b id="iRv">40</b>% <span class="st" style="display:inline">(menos = guitarra e piano mais cheios; mais = voz mais apagada)</span></label><input type="range" id="iR" min="0" max="100" value="40">
 <label>Graves do instrumental: <b id="iGv">-4</b> dB</label><input type="range" id="iG" min="-12" max="6" value="-4">
@@ -154,7 +154,7 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 </div>
 <div class="card"><h3><i>5</i> Criar o vídeo</h3>
 <label><input type="checkbox" id="mOn"> Ouvir a música enquanto cria</label>
-<div id="credBox" style="border:1px solid #3a2430;border-radius:10px;padding:8px 10px;margin:8px 0;background:#0c0810;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div id="credTx" style="flex:1;min-width:180px;font-size:14px"></div><button class="s" id="bCred" style="width:auto;margin:0;padding:8px 12px">💳 Créditos / Pedir senha</button></div>
+<div id="credBox" style="border:1px solid #3a2430;border-radius:10px;padding:8px 10px;margin:8px 0;background:#0c0810;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div id="credTx" style="flex:1;min-width:180px;font-size:14px"></div><button class="s" id="bAtu" style="width:auto" title="Procurar e instalar a versao mais recente">🔄 Actualizar</button><div id="bAtuTx" class="st" style="flex-basis:100%;margin:0"></div><button class="s" id="bCred" style="width:auto;margin:0;padding:8px 12px">💳 Créditos / Pedir senha</button></div>
 <button id="big" disabled>🎬 CRIAR VÍDEO KARAOKE</button>
 <div id="pg"><i></i></div><div class="st" id="sC">Escolha a música para começar.</div>
 <div id="dl"></div>
@@ -166,9 +166,9 @@ var oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=funct
 <div class="st">🖱 Mexa com o rato na pré-visualização: <b>arraste</b> a letra para a mover; arraste o <b>quadrado amarelo</b> do canto para aumentar e esticar a letra; use a <b>roda do rato</b> para o tamanho. O logotipo e o fundo são fixos.</div>
 <div style="display:flex;gap:8px"><button class="s" id="bP" disabled>▶ Ouvir / ver</button><button class="s" id="bS" disabled>⏹ Parar</button></div>
 <div style="display:flex;gap:8px;margin-top:6px;align-items:center"><b style="font-size:13px">Letra:</b><button class="s" id="bZm" style="width:auto;padding:8px 16px">A −</button><b id="zSv2" style="min-width:48px;text-align:center">100%</b><button class="s" id="bZp" style="width:auto;padding:8px 16px">A +</button><span style="width:10px"></span><button class="s" id="bYs" style="width:auto;padding:8px 16px" title="Subir a letra">▲</button><button class="s" id="bYd" style="width:auto;padding:8px 16px" title="Descer a letra">▼</button></div>
-<div style="display:flex;gap:8px;margin-top:6px"><button class="s" id="bMv">🎤 Voz: a ouvir</button><button class="s" id="bMi">🎼 Instrumental: a ouvir</button></div>
+<div style="display:flex;gap:8px;margin-top:6px"><button class="s" id="bMv">🎤 Voz: a ouvir</button><button class="s" id="bMi">🎼 Instrumental (sem voz nem coros): a ouvir</button></div>
 <div style="display:none"><button class="s" id="bCo">🎶 Escolher os coros (ficheiro à parte)</button><input type="file" id="fCo" accept="audio/*,video/*" hidden><button class="s" id="bMc" style="display:none">🎶 Coros: a ouvir</button></div>
-<label id="lCoV" style="display:none !important"><input type="checkbox" id="cCoV"> Pôr os coros também no vídeo</label>
+<label id="lCoV" style="display:none"><input type="checkbox" id="cCoV"> Pôr os coros também no vídeo</label>
 <div class="st" id="sCo" style="display:none">Coros: se tiver só os coros num ficheiro (por exemplo tirado com o Ultimate Vocal Remover, modelo Karaoke), escolha-o aqui. Tem a sua própria linha: pode ouvi-los ou silenciá-los, e só entram no vídeo se marcar a opção.</div>
 <audio id="ac" preload="auto" style="display:none"></audio>
 <div class="st" style="margin-top:4px">A música toca normal (voz + instrumental). Carregue para silenciar a voz ou o instrumental: só muda o que você ouve. O vídeo criado leva sempre só o instrumental.</div>
@@ -310,12 +310,13 @@ function iniAudio(){
     var n=new AudioWorkletNode(ctx,'ffk-vr',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});s.connect(n);n.connect(wet);G.node=n;aplica()
   }).catch(function(e){$('sV').textContent='⚠ Não foi possível iniciar o filtro de voz: '+String(e).slice(0,80);$('sV').className='st er'});
 }
+var ORIGF=null,AOok=false,AO=new Audio();AO.preload='auto';function origOn(){return MUV&&!MUI&&AOok}
 var MUV=true,MUI=false,MUC=true,coDur=0,coUrl='';
 function aplica(){
   if(!G.dry)return;var on=$('vOn').checked,f=on?$('vF').value/100:0,w=f>0&&!!G.node&&!mono;
   var co=$('vC').checked;if(G.node)G.node.port.postMessage({f:f,lo:+$('vB').value,hi:5000,cl:co?.68:.3,cw:co?.27:.4,pr:$('vP').value/100});G.out.gain.value=$('vV').value/100;G.sh.gain.value=+$('vG').value;
   G.dry.gain.value=w?0:1;G.wet.gain.value=w?1:0;var d=(on&&mono)?-f*9:0;G.e1.gain.value=d;G.e2.gain.value=d;
-  G.mon.gain.value=(($('mOn').checked||!gravando)&&!MUI)?1:0;if(G.avg)G.avg.gain.value=MUV?1:0;if(G.acg){G.acg.gain.value=MUC?1:0;G.acr.gain.value=$('cCoV').checked?1:0}
+  G.mon.gain.value=(($('mOn').checked||!gravando)&&!MUI&&!(origOn()&&!gravando))?1:0;if(G.avg)G.avg.gain.value=(MUV&&!origOn())?1:0;if(G.acg){G.acg.gain.value=MUC?1:0;G.acr.gain.value=$('cCoV').checked?1:0}
 }
 ['vOn','vF','vB','mOn','vV','vG','vC','vP'].forEach(function(i){$(i).oninput=$(i).onchange=function(){$('vFv').textContent=$('vF').value;$('vBv').textContent=$('vB').value;$('vVv').textContent=$('vV').value;$('vGv').textContent=$('vG').value;$('vPv').textContent=$('vP').value;aplica()}});
 Array.prototype.forEach.call(document.querySelectorAll('[data-v]'),function(b){b.onclick=function(){$('vF').value=b.getAttribute('data-v');$('vOn').checked=true;$('vF').oninput()}});
@@ -323,7 +324,7 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-v]'),function(b){b
 $('bF').onclick=function(){$('fM').click()};
 $('fM').onchange=function(){carregaMusica(this.files[0])};
 function carregaMusica(f,sem){
-  if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.src=url;
+  if(!f)return;if(!sem){ORIGF=f;AOok=false;try{AO.pause();AO.removeAttribute('src')}catch(e){}}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.src=url;
   nome=f.name.replace(/\.[^.]+$/,'');var pp=nome.replace(/[_]+/g,' ').split(/\s+-\s+/);
   if(!tocouT)$('tT').value=(pp.length>1?pp.slice(1).join(' - '):pp[0]).trim();if(!tocouA)$('tA').value=pp.length>1?pp[0].trim():'';
   $('sM').textContent='A carregar…';$('sM').className='st';
@@ -654,13 +655,15 @@ function desenha(t){
 }
 function sincCo(){var ac=$('ac');if(coDur&&(MUC||$('cCoV').checked)&&!v.paused){if(ac.paused){ac.currentTime=v.currentTime;var p=ac.play();if(p&&p.catch)p.catch(function(){})}else if(Math.abs(ac.currentTime-v.currentTime)>.15)ac.currentTime=v.currentTime}else if(!ac.paused)ac.pause()}
 function sincVoz(){if(EXT.on)return;sincCo();
+  if(AOok){if(origOn()&&!gravando&&!v.paused){if(AO.paused){AO.currentTime=v.currentTime;var q=AO.play();if(q&&q.catch)q.catch(function(){})}else if(Math.abs(AO.currentTime-v.currentTime)>.15)AO.currentTime=v.currentTime}else if(!AO.paused)AO.pause()}
+  if(origOn()&&!gravando){if(!av.paused)av.pause();return}
   if(MUV&&avDur&&!v.paused){if(av.paused){av.currentTime=v.currentTime;var p=av.play();if(p&&p.catch)p.catch(function(){})}else if(Math.abs(av.currentTime-v.currentTime)>.15)av.currentTime=v.currentTime}
   else if(!av.paused)av.pause()}
-function pintaMute(){var a=$('bMv'),b=$('bMi');a.textContent=MUV?'🎤 Voz: a ouvir':'🔇 Voz: silenciada';a.style.background=MUV?'':'#ff4f93';a.style.color=MUV?'':'#000';b.textContent=MUI?'🔇 Instrumental: silenciado':'🎼 Instrumental: a ouvir';b.style.background=MUI?'#ff4f93':'';b.style.color=MUI?'#000':''}
+function pintaMute(){var a=$('bMv'),b=$('bMi');a.textContent=MUV?'🎤 Voz: a ouvir':'🔇 Voz: silenciada';a.style.background=MUV?'':'#ff4f93';a.style.color=MUV?'':'#000';b.textContent=MUI?'🔇 Instrumental: silenciado':'🎼 Instrumental (sem voz nem coros): a ouvir';b.style.background=MUI?'#ff4f93':'';b.style.color=MUI?'#000':''}
 function pintaCo(){var b=$('bMc');b.textContent=MUC?'🎶 Coros: a ouvir':'🔇 Coros: silenciados';b.style.background=MUC?'':'#ff4f93';b.style.color=MUC?'':'#000'}
 $('bCo').onclick=function(){$('fCo').click()};
 $('fCo').onchange=function(){var fl=this.files[0];if(!fl)return;var ac=$('ac');if(coUrl)URL.revokeObjectURL(coUrl);coUrl=URL.createObjectURL(fl);coDur=0;ac.src=coUrl;
-  ac.onloadedmetadata=function(){coDur=ac.duration||0;$('bMc').style.display='';$('lCoV').style.display='none';pintaCo();$('sCo').textContent='✔ Coros: '+fl.name+' ('+fmt(coDur)+'). Fica numa linha à parte: ouve-se com a música, e só entra no vídeo se marcar a opção.';$('sCo').className='st ok';iniAudio().then(function(){aplica();sincVoz()})};
+  ac.onloadedmetadata=function(){coDur=ac.duration||0;$('bMc').style.display='';$('lCoV').style.display='';pintaCo();$('sCo').textContent='✔ Coros: '+fl.name+' ('+fmt(coDur)+'). Fica numa linha à parte: ouve-se com a música, e só entra no vídeo se marcar a opção.';$('sCo').className='st ok';iniAudio().then(function(){aplica();sincVoz()})};
   ac.onerror=function(){coDur=0;$('sCo').textContent='Não consegui abrir esse ficheiro de coros.';$('sCo').className='st er'};this.value=''};
 $('bMc').onclick=function(){MUC=!MUC;pintaCo();iniAudio().then(function(){if(ctx.state==='suspended')ctx.resume();aplica();sincVoz()})};
 $('cCoV').onchange=function(){iniAudio().then(function(){aplica();sincVoz()})};
@@ -775,7 +778,7 @@ function sepUm(buf,inv,P){
 function sepPasso(buf,inv){
   var lo=+$('vB').value;
   if(inv)return sepUm(buf,1,{lo:lo,hi:5000,cl:$('vC').checked?.68:.3,cw:$('vC').checked?.27:.4,pr:$('vP').value/100});
-  if($('iMod').value==='o')return sepUm(buf,0,{lo:lo,hi:5000,cl:.3,cw:.4,pr:.7});if($('iMod').value==='b')return sepUm(buf,0,{lo:lo,hi:6500,cl:.18,cw:.45,pr:.8});var q=+$('iR').value/100;return sepUm(buf,0,{lo:lo,hi:8000,cl:.3-.25*q,cw:.5,pr:.95-.1*q})}
+  if($('iMod').value==='o')return sepUm(buf,0,{lo:lo,hi:5000,cl:.3,cw:.4,pr:.7});if($('iMod').value==='t')return sepUm(buf,0,{lo:lo,hi:10000,cl:.0,cw:.62,pr:.97});if($('iMod').value==='b')return sepUm(buf,0,{lo:lo,hi:6500,cl:.18,cw:.45,pr:.8});var q=+$('iR').value/100;return sepUm(buf,0,{lo:lo,hi:8000,cl:.3-.25*q,cw:.5,pr:.95-.1*q})}
 $('bSep').onclick=function(){separa()};
 /* Refina o instrumental: tira os restos da voz (eco/reverberação) usando a própria voz separada como modelo. */
 function refinaInstr(ins,vm,sr,P,onP,done){
@@ -825,8 +828,8 @@ function separa(){
     var sr=a.sampleRate;st.textContent='A separar o instrumental… (pode demorar)';
     return sepPasso(a,0).then(function(ins){st.textContent='A separar a voz… (pode demorar)';return sepPasso(a,1).then(function(vo){
       var m=new Float32Array(vo[0].length),pk=1e-9,pi=1e-9,k;for(k=0;k<m.length;k++){m[k]=(vo[0][k]+vo[1][k])/2;if(Math.abs(m[k])>pk)pk=Math.abs(m[k])}SEP.env=envVoz(m,sr);
-      return new Promise(function(res){if($('iMod').value==='o'){res(ins);return}st.textContent='A limpar os restos da voz…';refinaInstr(ins,m,sr,{kap:$('iMod').value==='b'?.12:.04+.32*(+$('iR').value/100)},function(p){st.textContent='A limpar os restos da voz… '+Math.round(p*100)+'%'},res)}).then(function(ins){
-      if($('iMod').value==='a')eqIns(ins,sr);
+      return new Promise(function(res){if($('iMod').value==='o'){res(ins);return}st.textContent='A limpar os restos da voz…';refinaInstr(ins,m,sr,{kap:$('iMod').value==='t'?.55:$('iMod').value==='b'?.12:.04+.32*(+$('iR').value/100)},function(p){st.textContent='A limpar os restos da voz… '+Math.round(p*100)+'%'},res)}).then(function(ins){
+      if($('iMod').value==='a'||$('iMod').value==='t')eqIns(ins,sr);
       /* volume: o instrumental sai mais baixo que a música; iguala-o ao volume original, com limitador suave */
       var so=0,si=0,n2=ins[0].length,l0=a.getChannelData(0),r0=a.getChannelData(1);for(k=0;k<n2;k+=3){so+=l0[k]*l0[k]+r0[k]*r0[k];si+=ins[0][k]*ins[0][k]+ins[1][k]*ins[1][k]}
       var gl=Math.sqrt((so+1e-9)/(si+1e-9));gl=Math.max(1,Math.min(4,gl));
@@ -843,7 +846,7 @@ function biq(x,b0,b1,b2,a0,a1,a2){var y=new Float32Array(x.length),x1=0,x2=0,y1=
 function eqFiltro(x,sr,tipo,f0,dB,Q){var A=Math.pow(10,dB/40),w=2*Math.PI*f0/sr,c=Math.cos(w),sn=Math.sin(w),al=sn/(2*Q),sa=2*Math.sqrt(A)*al;
   if(tipo==='ls')return biq(x,A*((A+1)-(A-1)*c+sa),2*A*((A-1)-(A+1)*c),A*((A+1)-(A-1)*c-sa),(A+1)+(A-1)*c+sa,-2*((A-1)+(A+1)*c),(A+1)+(A-1)*c-sa);
   return biq(x,1+al*A,-2*c,1-al*A,1+al/A,-2*c,1-al/A)}
-function eqIns(ins,sr){var g=+$('iG').value,m=+$('iM').value,c;for(c=0;c<2;c++){var y=ins[c];if(g)y=eqFiltro(y,sr,'ls',220,g,.7);if(m)y=eqFiltro(y,sr,'pk',1400,m,.45);ins[c]=y}}
+function eqIns(ins,sr){if($('iMod').value==='t'){for(var k=0;k<2;k++){var z=ins[k];z=eqFiltro(z,sr,'ls',220,2,.7);z=eqFiltro(z,sr,'pk',1500,-5,.6);z=eqFiltro(z,sr,'pk',3200,-3,.8);ins[k]=z}return}var g=+$('iG').value,m=+$('iM').value,c;for(c=0;c<2;c++){var y=ins[c];if(g)y=eqFiltro(y,sr,'ls',220,g,.7);if(m)y=eqFiltro(y,sr,'pk',1400,m,.45);ins[c]=y}}
 $('iR').oninput=function(){$('iRv').textContent=this.value};$('iG').oninput=function(){$('iGv').textContent=this.value};$('iM').oninput=function(){$('iMv').textContent=(this.value>0?'+':'')+this.value};
 $('bRe').onclick=function(){separa()};$('iMod').onchange=function(){$('iAv').style.display=this.value==='a'?'block':'none'};$('iAv').style.display=$('iMod').value==='a'?'block':'none';
 function guardaBlob(bl,nm,fim){
@@ -855,7 +858,7 @@ $('bSepU').onclick=function(){usaInstr(1)};
 $('bMeu').onclick=function(){$('fMeu').click()};
 $('fMeu').onchange=function(){var fl=this.files[0];if(!fl)return;SEP.mine=true;SEP.used=true;var tt=$('tT').value,ta=$('tA').value,n0=nome;$('vOn').checked=false;carregaMusica(fl,true);nome=n0;$('tT').value=tt;$('tA').value=ta;aplica();$('bProg').style.display=SEP.i?'':'none';$('sSep').textContent='✔ O vídeo usa o SEU instrumental: '+fl.name+'. A letra mantém-se.';$('sSep').className='st ok';this.value=''};
 $('bProg').onclick=function(){if(SEP.i)usaInstr(1)};
-function usaInstr(force){if(!SEP.i||(SEP.mine&&!force))return;SEP.mine=false;$('bProg').style.display='none';SEP.used=true;var tt=$('tT').value,ta=$('tA').value,n0=nome;$('vOn').checked=false;carregaMusica(new File([SEP.i],SEP.ni,{type:'audio/wav'}),true);nome=n0;$('tT').value=tt;$('tA').value=ta;aplica();$('sSep').textContent='✔ Voz e instrumental separados e já no editor do vídeo.';$('sSep').className='st ok'}
+function usaInstr(force){if(!SEP.i||(SEP.mine&&!force))return;SEP.mine=false;$('bProg').style.display='none';SEP.used=true;if(ORIGF){try{AO.src=URL.createObjectURL(ORIGF);AOok=true}catch(e){AOok=false}}var tt=$('tT').value,ta=$('tA').value,n0=nome;$('vOn').checked=false;carregaMusica(new File([SEP.i],SEP.ni,{type:'audio/wav'}),true);nome=n0;$('tT').value=tt;$('tA').value=ta;aplica();$('sSep').textContent='✔ Voz e instrumental separados e já no editor do vídeo.';$('sSep').className='st ok'}
 
 
 function semNet(){return navigator.onLine===false}
@@ -1122,4 +1125,24 @@ $('bLimpa').onclick=$('bLimpa2').onclick=limparTudo;
 window.addEventListener('beforeunload',function(e){if(gravando){e.preventDefault();e.returnValue=''}});
 try{if(navigator.wakeLock)document.addEventListener('visibilitychange',function(){})}catch(e){}
 })();
+
+var VER='2026-12-12.1',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
+document.getElementById('bAtu').title='Versao '+VER;
+document.getElementById('bAtu').onclick=function(){
+  var web=/^https?:/.test(location.protocol)&&location.hostname!=='appassets.androidplatform.net';
+  var tx=document.getElementById('bAtuTx');function say(t){tx.textContent=t}
+  if(web){
+    (async function(){try{if(window.caches){var k=await caches.keys();for(var i=0;i<k.length;i++)await caches.delete(k[i])}
+      if(navigator.serviceWorker){var r=await navigator.serviceWorker.getRegistrations();for(var j=0;j<r.length;j++)await r[j].unregister()}}catch(e){}
+      location.replace(location.pathname+'?v='+Date.now())})();
+    return}
+  say('A procurar a versao mais recente...');
+  fetch(RAW+'versao.txt?'+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+    t=t.trim();
+    if(t===VER){say('\u2714 Ja tem a versao mais recente ('+VER+').');return}
+    var apk=/Android/i.test(navigator.userAgent)||window.AndroidFF;
+    if(apk){say('Ha uma versao nova ('+t+'). A abrir a descarga...');window.open('https://github.com/ffaustofortesKK/editorffkaraoke/releases/download/apk/FFkaraoke-editor.apk','_blank')}
+    else say('Ha uma versao nova ('+t+'). FECHE este programa e abra-o outra vez pelo atalho FFkaraoke-editor: actualiza sozinho.')
+  }).catch(function(){say('Sem internet ou sem ligacao ao servidor. Tente mais tarde.')})
+};
 </script></body></html>
