@@ -163,6 +163,12 @@ canvas{width:100%;background:#000;border-radius:10px;border:1px solid #3a2430;di
 <div class="st">🖱 Mexa com o rato na pré-visualização: <b>arraste</b> a letra para a mover; arraste o <b>quadrado amarelo</b> do canto para aumentar e esticar a letra; use a <b>roda do rato</b> para o tamanho. O logotipo e o fundo são fixos.</div>
 <div style="display:flex;gap:8px"><button class="s" id="bP" disabled>▶ Ouvir / ver</button><button class="s" id="bS" disabled>⏹ Parar</button></div>
 <div style="display:flex;gap:8px;margin-top:6px;align-items:center"><b style="font-size:13px">Letra:</b><button class="s" id="bZm" style="width:auto;padding:8px 16px">A −</button><b id="zSv2" style="min-width:48px;text-align:center">100%</b><button class="s" id="bZp" style="width:auto;padding:8px 16px">A +</button><span style="width:10px"></span><button class="s" id="bYs" style="width:auto;padding:8px 16px" title="Subir a letra">▲</button><button class="s" id="bYd" style="width:auto;padding:8px 16px" title="Descer a letra">▼</button></div>
+<div style="margin-top:8px"><b style="font-size:13px">Acertar a letra a partir da linha que está agora no ecrã:</b>
+<div style="display:flex;gap:6px;margin-top:4px"><button class="s" data-sh="-0.5" style="width:auto;flex:1">⏪ −0,5 s</button><button class="s" data-sh="-0.1" style="width:auto;flex:1">◀ −0,1 s</button><button class="s" data-sh="0.1" style="width:auto;flex:1">+0,1 s ▶</button><button class="s" data-sh="0.5" style="width:auto;flex:1">+0,5 s ⏩</button></div>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px"><span style="font-size:13px">Música: <b id="shNow">0:00.0</b></span><span style="font-size:13px">| Tempo da linha:</span><input type="text" id="shT" style="width:90px;text-align:center" placeholder="0:00.0"><button class="s" id="shUsa" style="width:auto;padding:8px 10px">⏱ Usar o tempo da música agora</button><button class="s" id="shSv" style="width:auto;padding:8px 12px;background:#FFD400;color:#000;font-weight:800">💾 Guardar o tempo</button></div>
+<label style="font-size:13px"><input type="checkbox" id="shAll" checked> Mover também as linhas seguintes</label>
+<div class="st" id="shLn">Linha: —</div>
+<div class="st" id="shTx">Pause a música na linha que aparece cedo ou tarde. «+» atrasa essa linha e todas as seguintes (põe mais espaço antes dela); «−» adianta-as.</div></div>
 <div style="display:flex;gap:8px;margin-top:6px"><button class="s" id="bMv">🎤 Voz: a ouvir</button><button class="s" id="bMi">🎼 Instrumental (sem voz nem coros): a ouvir</button></div>
 <div style="display:none"><button class="s" id="bCo">🎶 Escolher os coros (ficheiro à parte)</button><input type="file" id="fCo" accept="audio/*,video/*" hidden><button class="s" id="bMc" style="display:none">🎶 Coros: a ouvir</button></div>
 <label id="lCoV" style="display:none"><input type="checkbox" id="cCoV"> Pôr os coros também no vídeo</label>
@@ -664,6 +670,31 @@ $('fCo').onchange=function(){var fl=this.files[0];if(!fl)return;var ac=$('ac');i
   ac.onerror=function(){coDur=0;$('sCo').textContent='Não consegui abrir esse ficheiro de coros.';$('sCo').className='st er'};this.value=''};
 $('bMc').onclick=function(){MUC=!MUC;pintaCo();iniAudio().then(function(){if(ctx.state==='suspended')ctx.resume();aplica();sincVoz()})};
 $('cCoV').onchange=function(){iniAudio().then(function(){aplica();sincVoz()})};
+
+
+var shIdx=-1,shEd=false;
+function shFmt(t){var m=Math.floor(t/60),q=t-m*60;return m+':'+(q<10?'0':'')+q.toFixed(1)}
+function shPar(x){x=String(x).trim().replace(',','.');var m=/^(\d+):(\d+(?:\.\d+)?)$/.exec(x);if(m)return (+m[1])*60+(+m[2]);return /^\d+(\.\d+)?$/.test(x)?+x:NaN}
+function shAtual(){var t=(v.currentTime||0)-ZS.off,i=-1,j;for(j=0;j<subs.length;j++){if(subs[j].t<=t)i=j;else break}return i<0?0:i}
+setInterval(function(){try{$('shNow').textContent=shFmt(v.currentTime||0);if(!subs.length){$('shLn').textContent='Linha: ainda não há letra.';return}
+  if(shEd)return;var i=shAtual();shIdx=i;$('shT').value=shFmt(subs[i].t);$('shLn').textContent='Linha '+(i+1)+' de '+subs.length+': '+subs[i].x.slice(0,50)}catch(e){}},200);
+$('shT').onfocus=function(){shEd=true};
+$('shUsa').onclick=function(){shEd=true;if(shIdx<0)shIdx=shAtual();$('shT').value=shFmt(Math.max(0,(v.currentTime||0)-ZS.off))};
+$('shSv').onclick=function(){
+  if(!subs.length||shIdx<0||!subs[shIdx]){$('shTx').textContent='Ainda não há letra.';return}
+  var n=shPar($('shT').value);if(isNaN(n)||n<0){$('shTx').textContent='Tempo inválido. Escreva assim: 1:23.5';return}
+  var d=n-subs[shIdx].t,all=$('shAll').checked,j,fim=all?subs.length:shIdx+1;
+  for(j=shIdx;j<fim;j++){subs[j].t=Math.max(0,subs[j].t+d);if(typeof subs[j].e==='number')subs[j].e=Math.max(subs[j].t+.3,subs[j].e+d)}
+  $('shTx').textContent='✔ Guardado: a linha '+(shIdx+1)+' começa em '+shFmt(subs[shIdx].t)+(all&&shIdx<subs.length-1?' (as seguintes foram movidas junto)':'')+'.';
+  shEd=false;try{desenha(v.currentTime||0)}catch(e){}};
+$('shT').onkeydown=function(e){if(e.key==='Enter')$('shSv').onclick()};
+Array.prototype.forEach.call(document.querySelectorAll('[data-sh]'),function(b){b.onclick=function(){
+  var d=+b.getAttribute('data-sh'),t=(v.currentTime||0)-ZS.off,i=-1,j;if(!subs.length){$('shTx').textContent='Ainda não há letra.';return}
+  for(j=0;j<subs.length;j++){if(subs[j].t<=t)i=j;else break}
+  if(i<0)i=0;
+  for(j=i;j<subs.length;j++){subs[j].t=Math.max(0,subs[j].t+d);if(typeof subs[j].e==='number')subs[j].e=Math.max(subs[j].t+.3,subs[j].e+d)}
+  $('shTx').textContent='✔ Linha '+(i+1)+' de '+subs.length+' ('+subs[i].x.slice(0,40)+'): '+(d>0?'atrasada ':'adiantada ')+Math.abs(d).toString().replace('.',',')+' s, e as seguintes também.';
+  shEd=false;try{desenha(v.currentTime||0)}catch(e){}}});
 $('bMv').onclick=function(){
   if(!SEP.i&&!avDur){if(SEP.busy){$('sC').textContent='A separar a voz… espere um pouco.';return}if(!url)return;MUV=false;pintaMute();autoStart();return}
   MUV=!MUV;pintaMute();iniAudio().then(function(){if(ctx.state==='suspended')ctx.resume();aplica();sincVoz()})};
@@ -1123,7 +1154,7 @@ window.addEventListener('beforeunload',function(e){if(gravando){e.preventDefault
 try{if(navigator.wakeLock)document.addEventListener('visibilitychange',function(){})}catch(e){}
 })();
 
-var VER='2026-12-12.1',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
+var VER='2026-12-12.2',RAW='https://raw.githubusercontent.com/ffaustofortesKK/editorffkaraoke/main/update/';
 document.getElementById('bAtu').title='Versao '+VER;
 document.getElementById('bAtu').onclick=function(){
   var web=/^https?:/.test(location.protocol)&&location.hostname!=='appassets.androidplatform.net';
